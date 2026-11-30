@@ -1,3 +1,6 @@
+import radiosUrl from 'virtual:tkw-astro-radios';
+import { AstroRadioPreview, ReactRadioPreview, vueRadioPreview, type RadioStories } from './RadioPreview';
+import type { RadioPreviews } from '../radio-preview';
 import checkboxesUrl from 'virtual:tkw-astro-checkboxes';
 import { AstroCheckboxPreview, type CheckboxPreviewOptions } from './CheckboxPreview';
 import { TCheckbox as ReactTCheckbox } from 'tokiwagi-ui/react';
@@ -50,6 +53,7 @@ import { astroHeaderButtonPreviewHtml } from '../astro-header-button-preview';
 type SharedComponentPreviewProps = { framework: Framework } & (
   | CardPreviewOptions
   | CheckboxPreviewOptions
+  | RadioStories
   | SelectPreviewOptions
   | LinkButtonPreviewOptions
   | LinkPreviewOptions
@@ -76,6 +80,7 @@ const loadLinkAssets = async () => {
 const loadSidebars = createAstroPreviewLoader<AstroSidebarPreviews>(sidebarsUrl);
 const loadCards = createAstroPreviewLoader<AstroCardPreviews>(cardsUrl);
 const loadTexts = createAstroPreviewLoader<AstroTextPreviews>(textsUrl);
+const loadRadios = createAstroPreviewLoader<RadioPreviews>(radiosUrl);
 const loadCheckboxes = createAstroPreviewLoader<string>(checkboxesUrl);
 const loadSelects = createAstroPreviewLoader<AstroSelectPreviews>(selectsUrl);
 const loadButtons = createAstroPreviewLoader<AstroButtonPreviews>(buttonsUrl);
@@ -104,6 +109,7 @@ function VuePreview(args: ComponentPreviewProps) {
       const value = props.value;
       if ('sidebarPart' in value) return vueSidebarPreview(value);
       if (value.component === 'TCard') return vueCardPreview(value, `tkw-card-vue-${id}`);
+      if (value.component === 'TRadio' || value.component === 'TRadioGroup') return vueRadioPreview(value, `tkw-radio-vue-${id}`);
       if (value.component === 'TCheckbox') {
         const { component, framework, checked: modelValue, onCheckedChange, ...options } = value;
         return h(VueTCheckbox, { ...options, modelValue, 'aria-label': options.label ? undefined : '見本',
@@ -140,6 +146,7 @@ function VuePreview(args: ComponentPreviewProps) {
     app.mount(host.current!);
     return () => app.unmount();
   }, [id, props]);
+  if (args.component === 'TRadio' || args.component === 'TRadioGroup') return <div ref={host} />;
   if (args.component === 'TButton') {
     return <span ref={host} style={{ display: 'inline-flex' }} />;
   }
@@ -162,6 +169,13 @@ export function ComponentPreview(args: ComponentPreviewProps) {
     if (args.framework === 'react') return <ReactCardPreview {...args} prefix={prefix} />;
     return <AstroComponentPreview load={loadCards}>{previews =>
       <div dangerouslySetInnerHTML={{ __html: astroCardPreviewHtml(previews, args, prefix) }} />
+    }</AstroComponentPreview>;
+  }
+  if (args.component === 'TRadio' || args.component === 'TRadioGroup') {
+    if (args.framework === 'vue') return <VuePreview {...args} />;
+    if (args.framework === 'react') return <ReactRadioPreview args={args} name={prefix} />;
+    return <AstroComponentPreview load={loadRadios}>{previews =>
+      <AstroRadioPreview html={previews[args.component]} args={args} name={prefix} />
     }</AstroComponentPreview>;
   }
   if (args.component === 'TCheckbox') {

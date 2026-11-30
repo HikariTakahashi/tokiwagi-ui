@@ -47,3 +47,8 @@ declare module 'virtual:tkw-astro-cards' { const previewsUrl: string; export def
 declare module 'virtual:tkw-astro-sidebars' { const previewsUrl: string; export default previewsUrl; }
 
 declare module 'virtual:tkw-astro-checkboxes' { const previewsUrl: string; export default previewsUrl; }
+
+declare module 'virtual:tkw-astro-radios' {
+  const url: string;
+  export default url;
+}
