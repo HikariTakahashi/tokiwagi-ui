@@ -1,0 +1,21 @@
+---
+import { radioState } from '../lib/radio';
+import type { TRadioProps } from './TRadioProps';
+
+interface Props extends TRadioProps {}
+const { label, description, error, tone, defaultChecked, id: providedId, class: className,
+  'aria-invalid': invalid, 'aria-describedby': describedBy, ...attributes } = Astro.props;
+const id = providedId ?? `tkw-radio-${crypto.randomUUID()}`;
+const state = radioState(id, Astro.props, undefined, describedBy);
+---
+<span class="tkw-radio-field">
+  <label class="tkw-radio-field__label" for={id}>
+    <input {...attributes} id={id} type="radio" class:list={['tkw-radio__input', className]}
+      checked={defaultChecked} role={undefined} aria-checked={undefined}
+      aria-invalid={error ? 'true' : invalid} aria-describedby={state.describedBy} />
+    <span class="tkw-radio__circle" data-tone={state.tone} aria-hidden="true"></span>
+    <span class="tkw-radio-field__name">{label}</span>
+  </label>
+  {description && <span class="tkw-radio-field__description" id={state.descriptionId}>{description}</span>}
+  {error && <span class="tkw-radio-field__error" id={state.errorId}>エラー：{error}</span>}
+</span>
