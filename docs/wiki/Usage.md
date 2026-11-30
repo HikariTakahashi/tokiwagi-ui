@@ -1,6 +1,6 @@
 # コンポーネントの使い方
 
-本ページの利用例はMIT対象のTRadio・TRadioGroup・TCheckbox・TCardと構造パーツ・TButton・TText・TIcon・THeader・THeaderSection・THeaderButton・THeaderLink・THeaderButtonGroupです。[ライセンス適用範囲](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/LICENSE-SCOPE.md)を確認してください。`TLogo`・`TBrand` は同じ入口からexportされていますがMIT対象外です。既存の詳細・利用例は[ブランド参照資料](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/docs/brand-reference.md)に保存しています。
+本ページの利用例はMIT対象のTSwitch・TRadio・TRadioGroup・TCheckbox・TCardと構造パーツ・TButton・TText・TIcon・THeader・THeaderSection・THeaderButton・THeaderLink・THeaderButtonGroupです。[ライセンス適用範囲](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/LICENSE-SCOPE.md)を確認してください。`TLogo`・`TBrand` は同じ入口からexportされていますがMIT対象外です。既存の詳細・利用例は[ブランド参照資料](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/docs/brand-reference.md)に保存しています。
 
 ## 導入方法と対象環境
 
@@ -32,6 +32,87 @@ bun add ../tokiwagi-ui
 プライマリーとライム・オレンジの `-on` は白です。イエローの通常・ホバー・押下は、ユーザー指定の白文字を使う基準不足の例外です。通常・ホバーは大きな文字の3:1、押下は通常サイズの文字の4.5:1を満たしません。他のプライマリーとライム・オレンジの基準色・`-hover` 上では24px以上の文字など、大きな文字やアイコンに使います。通常サイズの文字には、`-subtle` と濃い `-on-subtle` の組み合わせなど、4.5:1以上の配色を使います。
 
 Tailwind CSS v4の利用側では、既存のTailwindエントリに `@import "tokiwagi-ui/tokens/tailwind.css";` を追加して共有テーマを読み込めます。`@theme inline` は既存トークンを参照します。このテーマ自体はPreflightを読み込みません。
+
+## TSwitch
+
+通知の受信など、機能をオン・オフするスイッチです。`tokiwagi-ui/switch.css` を一度読み込み、`tokiwagi-ui/react`、`tokiwagi-ui/vue` または `tokiwagi-ui/astro` から `TSwitch` を利用します。各入口から `TSwitchProps`、`SwitchOptions`、`SwitchTone`、`switchTones` も利用できます。[利用ルール](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/components/TSwitch/README.md)
+
+| 設定 | 指定と既定値 |
+| --- | --- |
+| `label` | 固定の項目名。省略する場合は、外部ラベル、`aria-labelledby` または `aria-label` で名前を指定 |
+| `description`、`error` | 任意の文字列。入力の `aria-describedby` に追加し、エラーがあれば `aria-invalid` を設定 |
+| `tone` | green / teal / blue / violet / rose / coral / amber。既定はblue |
+| `defaultChecked` | 非制御の初期値。既定はfalse |
+| `value` | オンのときに送信する文字列。省略時はHTML標準の `on` |
+| `name`、`form`、`required`、`disabled` | 標準のフォーム属性。必須項目として指定するとオフでは制約検証を通過しない |
+
+`id`、`class`（Reactは `className`）、`style`、`data-*` などは入力に渡します。`type="checkbox"` と `role="switch"` は固定です。読み上げとつまみは入力のチェック状態に連動します。`aria-describedby` で指定した外部の説明も維持します。フォーム送信にはオンかつ有効な入力の `name` と `value` が含まれます。
+
+### React
+
+```tsx
+import { useState } from 'react';
+import { TSwitch } from 'tokiwagi-ui/react';
+import 'tokiwagi-ui/switch.css';
+
+export function NotificationSettings({ initial }: { initial: boolean }) {
+  const [enabled, setEnabled] = useState(initial);
+  return (
+    <form onReset={() => setEnabled(initial)}>
+      <TSwitch label="通知を受け取る" name="notifications" value="enabled"
+        checked={enabled} onChange={event => setEnabled(event.currentTarget.checked)} />
+      <button type="reset">元に戻す</button>
+    </form>
+  );
+}
+```
+
+制御する場合は `checked` と `onChange` を使います。ネイティブのリセットと合わせて、利用側の状態をフォームの `onReset` で初期値に戻します。非制御にする場合は `defaultChecked` を使い、フォームのリセットで初期値に戻ります。SSRとハイドレーションでは同じ初期値を渡します。複数のReactルートを使う場合は、ルートごとに異なる `identifierPrefix` をサーバーとクライアントで揃えるか、一意な `id` を指定します。
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { TSwitch } from 'tokiwagi-ui/vue';
+import 'tokiwagi-ui/switch.css';
+
+const initial = true;
+const enabled = ref(initial);
+</script>
+
+<template>
+  <form @reset="enabled = initial">
+    <TSwitch v-model="enabled" label="通知を受け取る" name="notifications" value="enabled" />
+    <button type="reset">元に戻す</button>
+  </form>
+</template>
+```
+
+`v-model` は `modelValue` と `update:modelValue` で真偽値を扱います。`@change` で標準イベントも受け取れます。非制御の場合は `defaultChecked` を使います。SSRとハイドレーションには同じ初期値を渡し、複数のVueアプリを同じページに置く場合は各アプリに固有の `app.config.idPrefix` か入力に一意な `id` を指定します。
+
+### Astro
+
+```astro
+---
+import { TSwitch } from 'tokiwagi-ui/astro';
+import 'tokiwagi-ui/switch.css';
+---
+<form>
+  <TSwitch id="notifications" label="通知を受け取る" name="notifications"
+    value="enabled" description="新しい予定を通知します" defaultChecked />
+  <button type="reset">元に戻す</button>
+</form>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#notifications');
+  input?.addEventListener('change', () => {
+    input.form?.dispatchEvent(new CustomEvent('notifications-change', { detail: input.checked }));
+  });
+</script>
+```
+
+Astroの `checked` は出力時の初期値で、`defaultChecked` と併用した場合は `checked` を優先します。ブラウザー側は標準のチェックボックスとして動作し、フレームワークのハイドレーションを必要としません。設定の保存と業務処理は利用側で行います。
 
 ## TCheckbox
 
