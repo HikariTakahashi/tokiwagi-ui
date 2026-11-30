@@ -1,0 +1,25 @@
+---
+import { radioGroupState, radioSelection } from '../lib/radio';
+import TRadio from './TRadio.astro';
+import type { TRadioGroupProps } from './TRadioGroupProps';
+
+interface Props extends TRadioGroupProps {}
+const { id: providedId, class: className, name, label, options, tone, orientation, description, error,
+  required, disabled, form, defaultValue, 'aria-invalid': invalid, 'aria-describedby': describedBy, ...attributes } = Astro.props;
+const id = providedId ?? `tkw-radio-group-${crypto.randomUUID()}`;
+const state = radioGroupState(id, Astro.props, describedBy);
+const selected = radioSelection(options, defaultValue);
+const invalidState = error ? 'true' : invalid;
+---
+<fieldset {...attributes} id={id} form={form} disabled={disabled}
+  class:list={['tkw-radio-group', className]} data-orientation={state.orientation}
+  aria-describedby={state.describedBy} aria-invalid={invalidState}>
+  <legend class="tkw-radio-group__label">{label}{required && <span class="tkw-radio-group__required" aria-hidden="true">必須</span>}</legend>
+  {description && <p class="tkw-radio-group__description" id={state.descriptionId}>{description}</p>}
+  <div class="tkw-radio-group__options">
+    {options.map(option => <TRadio {...option} name={name} tone={state.tone} form={form}
+      required={required && !option.disabled} defaultChecked={selected === option.value}
+      aria-invalid={invalidState} aria-describedby={state.errorId} />)}
+  </div>
+  {error && <p class="tkw-radio-group__error" id={state.errorId}>エラー：{error}</p>}
+</fieldset>

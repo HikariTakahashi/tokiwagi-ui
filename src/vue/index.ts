@@ -51,3 +51,7 @@ export type { SidebarSide, SidebarTag, SidebarMainTag, SidebarLayoutOptions, Sid
 
 export { TCheckbox, type TCheckboxProps } from './TCheckbox';
 export { checkboxTones, type CheckboxOptions, type CheckboxTone } from '../lib/checkbox';
+
+export { TRadio, type TRadioProps } from './TRadio';
+export { TRadioGroup, type TRadioGroupProps } from './TRadioGroup';
+export { radioTones, radioOrientations, type RadioTone, type RadioOrientation, type RadioOption, type RadioOptions, type RadioGroupOptions } from '../lib/radio';
