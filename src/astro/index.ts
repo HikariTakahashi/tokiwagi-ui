@@ -85,3 +85,7 @@ export type { TRadioProps } from './TRadioProps';
 export { default as TRadioGroup } from './TRadioGroup.astro';
 export type { TRadioGroupProps } from './TRadioGroupProps';
 export { radioTones, radioOrientations, type RadioTone, type RadioOrientation, type RadioOption, type RadioOptions, type RadioGroupOptions } from '../lib/radio';
+
+export { default as TSwitch } from './TSwitch.astro';
+export type { TSwitchProps } from './TSwitchProps';
+export { switchTones, type SwitchOptions, type SwitchTone } from '../lib/switch';

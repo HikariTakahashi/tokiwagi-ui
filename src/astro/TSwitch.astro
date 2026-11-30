@@ -1,0 +1,21 @@
+---
+import { switchState } from '../lib/switch';
+import type { TSwitchProps } from './TSwitchProps';
+
+interface Props extends TSwitchProps {}
+const { label, description, error, tone, checked, defaultChecked, value,
+  id: providedId, class: className, 'aria-invalid': invalid, 'aria-describedby': describedBy, ...attributes } = Astro.props;
+const id = providedId ?? `tkw-switch-${crypto.randomUUID()}`;
+const state = switchState(id, { label, description, error, tone, defaultChecked, value }, checked, describedBy);
+---
+<span class="tkw-switch-field">
+  <label class="tkw-switch-field__label" for={id}>
+    <input {...attributes} id={id} type="checkbox" role="switch" aria-checked={undefined}
+      value={value} checked={checked ?? defaultChecked} class:list={['tkw-switch__input', className]}
+      aria-invalid={error ? 'true' : invalid} aria-describedby={state.describedBy} />
+    <span class="tkw-switch__track" data-tone={state.tone} aria-hidden="true"></span>
+    {label && <span class="tkw-switch-field__name">{label}</span>}
+  </label>
+  {description && <span class="tkw-switch-field__description" id={state.descriptionId}>{description}</span>}
+  {error && <span class="tkw-switch-field__error" id={state.errorId}>エラー：{error}</span>}
+</span>

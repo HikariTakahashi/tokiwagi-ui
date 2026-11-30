@@ -1,6 +1,10 @@
 import radiosUrl from 'virtual:tkw-astro-radios';
 import { AstroRadioPreview, ReactRadioPreview, vueRadioPreview, type RadioStories } from './RadioPreview';
 import type { RadioPreviews } from '../radio-preview';
+import switchesUrl from 'virtual:tkw-astro-switches';
+import { AstroSwitchPreview, type SwitchPreviewOptions } from './SwitchPreview';
+import { TSwitch as ReactTSwitch } from 'tokiwagi-ui/react';
+import { TSwitch as VueTSwitch } from 'tokiwagi-ui/vue';
 import checkboxesUrl from 'virtual:tkw-astro-checkboxes';
 import { AstroCheckboxPreview, type CheckboxPreviewOptions } from './CheckboxPreview';
 import { TCheckbox as ReactTCheckbox } from 'tokiwagi-ui/react';
@@ -53,6 +57,7 @@ import { astroHeaderButtonPreviewHtml } from '../astro-header-button-preview';
 type SharedComponentPreviewProps = { framework: Framework } & (
   | CardPreviewOptions
   | CheckboxPreviewOptions
+  | SwitchPreviewOptions
   | RadioStories
   | SelectPreviewOptions
   | LinkButtonPreviewOptions
@@ -81,6 +86,7 @@ const loadSidebars = createAstroPreviewLoader<AstroSidebarPreviews>(sidebarsUrl)
 const loadCards = createAstroPreviewLoader<AstroCardPreviews>(cardsUrl);
 const loadTexts = createAstroPreviewLoader<AstroTextPreviews>(textsUrl);
 const loadRadios = createAstroPreviewLoader<RadioPreviews>(radiosUrl);
+const loadSwitches = createAstroPreviewLoader<string>(switchesUrl);
 const loadCheckboxes = createAstroPreviewLoader<string>(checkboxesUrl);
 const loadSelects = createAstroPreviewLoader<AstroSelectPreviews>(selectsUrl);
 const loadButtons = createAstroPreviewLoader<AstroButtonPreviews>(buttonsUrl);
@@ -110,6 +116,11 @@ function VuePreview(args: ComponentPreviewProps) {
       if ('sidebarPart' in value) return vueSidebarPreview(value);
       if (value.component === 'TCard') return vueCardPreview(value, `tkw-card-vue-${id}`);
       if (value.component === 'TRadio' || value.component === 'TRadioGroup') return vueRadioPreview(value, `tkw-radio-vue-${id}`);
+      if (value.component === 'TSwitch') {
+        const { component, framework, checked: modelValue, onCheckedChange, ...options } = value;
+        return h(VueTSwitch, { ...options, modelValue, 'aria-label': options.label.trim() ? undefined : '通知を受け取る',
+          'onUpdate:modelValue': onCheckedChange });
+      }
       if (value.component === 'TCheckbox') {
         const { component, framework, checked: modelValue, onCheckedChange, ...options } = value;
         return h(VueTCheckbox, { ...options, modelValue, 'aria-label': options.label ? undefined : '見本',
@@ -176,6 +187,15 @@ export function ComponentPreview(args: ComponentPreviewProps) {
     if (args.framework === 'react') return <ReactRadioPreview args={args} name={prefix} />;
     return <AstroComponentPreview load={loadRadios}>{previews =>
       <AstroRadioPreview html={previews[args.component]} args={args} name={prefix} />
+    }</AstroComponentPreview>;
+  }
+  if (args.component === 'TSwitch') {
+    if (args.framework === 'vue') return <VuePreview {...args} />;
+    const { component, framework, onCheckedChange, ...options } = args;
+    if (framework === 'react') return <ReactTSwitch {...options} aria-label={options.label.trim() ? undefined : '通知を受け取る'}
+      onChange={event => onCheckedChange?.(event.currentTarget.checked)} />;
+    return <AstroComponentPreview load={loadSwitches}>{html =>
+      <AstroSwitchPreview html={html} options={args} id={`${prefix}-switch`} />
     }</AstroComponentPreview>;
   }
   if (args.component === 'TCheckbox') {

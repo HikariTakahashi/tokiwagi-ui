@@ -55,3 +55,6 @@ export { checkboxTones, type CheckboxOptions, type CheckboxTone } from '../lib/c
 export { TRadio, type TRadioProps } from './TRadio';
 export { TRadioGroup, type TRadioGroupProps } from './TRadioGroup';
 export { radioTones, radioOrientations, type RadioTone, type RadioOrientation, type RadioOption, type RadioOptions, type RadioGroupOptions } from '../lib/radio';
+
+export { TSwitch, type TSwitchProps } from './TSwitch';
+export { switchTones, type SwitchOptions, type SwitchTone } from '../lib/switch';
