@@ -1,6 +1,6 @@
 # コンポーネントの使い方
 
-本ページの利用例はMIT対象のTCheckbox・TCardと構造パーツ・TButton・TText・TIcon・THeader・THeaderSection・THeaderButton・THeaderLink・THeaderButtonGroupです。[ライセンス適用範囲](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/LICENSE-SCOPE.md)を確認してください。`TLogo`・`TBrand` は同じ入口からexportされていますがMIT対象外です。既存の詳細・利用例は[ブランド参照資料](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/docs/brand-reference.md)に保存しています。
+本ページの利用例はMIT対象のTRadio・TRadioGroup・TCheckbox・TCardと構造パーツ・TButton・TText・TIcon・THeader・THeaderSection・THeaderButton・THeaderLink・THeaderButtonGroupです。[ライセンス適用範囲](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/LICENSE-SCOPE.md)を確認してください。`TLogo`・`TBrand` は同じ入口からexportされていますがMIT対象外です。既存の詳細・利用例は[ブランド参照資料](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/docs/brand-reference.md)に保存しています。
 
 ## 導入方法と対象環境
 
@@ -135,6 +135,114 @@ Astroは入力を静的HTMLとして出力し、同梱スクリプトが一部�
 
 React・Vueはサーバーとクライアントで同じ初期状態を指定します。一部選択はSSRで視覚表示し、ハイドレーション時に入力のDOMプロパティへ設定します。自動IDは各方式の入力・ラベル・補足・エラーの関連付けに使います。複数のSSRルートでは、Reactの `identifierPrefix`、Vueの `app.config.idPrefix` をルートごとに分け、同じルートのサーバーとクライアントで揃えてください。
 
+
+## TRadio・TRadioGroup
+
+`tokiwagi-ui/radio.css` を一度読み込み、`tokiwagi-ui/react`、`tokiwagi-ui/vue` または `tokiwagi-ui/astro` から両部品を利用できます。各公開入口から `TRadioProps`、`TRadioGroupProps`、`RadioOption`、`RadioOptions`、`RadioGroupOptions`、`RadioTone`、`RadioOrientation`、`radioTones`、`radioOrientations` を利用できます。
+
+| 部品 | 属性 | 指定方法 |
+| --- | --- | --- |
+| 両方 | `name`、`label` | 必須。空白だけの文字列は指定できない |
+| 両方 | `tone` | green / teal / blue / violet / rose / coral / amber。既定はblue |
+| 両方 | `description`、`error` | 任意の文字列。補足・エラーがある場合は `aria-describedby` に関連付ける。エラーを渡すと `aria-invalid` が有効になる |
+| 両方 | `disabled`、`required`、`form` | 有効・任意が既定。フォームの外に置く場合は `form` に対象フォームのIDを指定 |
+| TRadioGroup | `options` | 必須。各候補は `{ value: string, label: string, description?: string, disabled?: boolean }`。値の重複を拒否する |
+| TRadioGroup | `orientation` | vertical / horizontal。既定はvertical |
+| TRadioGroup | `defaultValue` | 非制御時の初期値。省略・null・選べる候補にない値は未選択 |
+| TRadio | `value`、`defaultChecked` | 送信する文字列の値は必須。初期選択は既定でfalse |
+
+グループは `fieldset` に `id`、`class`（Reactは `className`）、`style`、`data-*`、`aria-*` などの標準属性を渡します。`TRadio` は同種の属性を入力に渡します。ネイティブの入力の型と選択状態の読み上げは各部品が設定します。別グループが同じフォームに属する場合は異なる `name` を指定してください。フォーム外のグループに渡した `form` は各入力にも渡ります。
+
+選択した有効な候補は `FormData` に `name=value` で含まれます。未選択時は項目が入りません。非制御の場合はフォームリセットで初期値に戻ります。制御する場合は、フォームの `reset` を受けて利用側がモデル値を初期値へ戻します。動的に候補を無効化する場合も、制御値を使うと表示とモデル値を合わせやすくなります。アプリ側の検証結果は `error` に渡し、保存処理はフォーム側で行います。
+
+### React
+
+```tsx
+import { useState } from 'react';
+import { TRadioGroup } from 'tokiwagi-ui/react';
+import 'tokiwagi-ui/radio.css';
+
+const weekdays = [
+  { value: 'sunday', label: '日曜日' },
+  { value: 'monday', label: '月曜日' },
+];
+
+export function WeekSettings() {
+  const [start, setStart] = useState<string | null>('monday');
+  return (
+    <form onReset={() => setStart('monday')}>
+      <TRadioGroup name="weekStart" label="週の開始曜日" options={weekdays}
+        orientation="horizontal" value={start} onValueChange={setStart} required />
+      <button type="reset">初期値に戻す</button>
+    </form>
+  );
+}
+```
+
+非制御なら `defaultValue`、個別の `TRadio` は `checked` / `onChange` または `defaultChecked` を使います。`onValueChange` は新しく選ばれた値を通知します。
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { TRadioGroup } from 'tokiwagi-ui/vue';
+import 'tokiwagi-ui/radio.css';
+
+const start = ref<string | null>('monday');
+const weekdays = [
+  { value: 'sunday', label: '日曜日' },
+  { value: 'monday', label: '月曜日' },
+];
+</script>
+
+<template>
+  <form @reset="start = 'monday'">
+    <TRadioGroup v-model="start" name="weekStart" label="週の開始曜日"
+      :options="weekdays" orientation="horizontal" required />
+    <button type="reset">初期値に戻す</button>
+  </form>
+</template>
+```
+
+グループは `update:modelValue` で新しい文字列を通知し、個別の `TRadio` は同イベントで選択状態の真偽値を通知します。標準の変更イベントは新たに選ばれた入力に届くため、複数の候補の状態はグループのモデルで管理します。
+
+### Astro
+
+```astro
+---
+import { TRadioGroup } from 'tokiwagi-ui/astro';
+import 'tokiwagi-ui/radio.css';
+
+const weekdays = [
+  { value: 'sunday', label: '日曜日' },
+  { value: 'monday', label: '月曜日' },
+];
+---
+<form id="week-settings">
+  <TRadioGroup name="weekStart" label="週の開始曜日" options={weekdays}
+    orientation="horizontal" defaultValue="monday" required />
+  <button type="submit">保存</button>
+  <button type="reset">初期値に戻す</button>
+</form>
+
+<script>
+  document.getElementById('week-settings')?.addEventListener('change', event => {
+    const input = event.target;
+    if (input instanceof HTMLInputElement && input.name === 'weekStart' && input.checked) {
+      // 選ばれた input.value を画面の表示に反映する。
+    }
+  });
+</script>
+```
+
+Astroではサーバーが `defaultValue` を初期選択として出力します。選択・送信・リセットにはクライアントスクリプトが不要で、変更時に画面を更新する場合は例のように標準の `change` イベントを受け取ります。
+
+### SSRと利用ルール
+
+ReactとVueは、ラベル・説明・エラーを関連付けるIDをSSRとハイドレーションで共通にします。独立したルートを同じページに複数描画する場合は Reactの `identifierPrefix`、Vueの `app.config.idPrefix` をルートごとに分け、サーバーとクライアントで一致させます。Astroは出力ごとに一意なIDを生成します。明示的に `id` を指定する場合は、利用側でページ内の重複を避けてください。
+
+利用ルールは [TRadio](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/components/TRadio/README.md) と [TRadioGroup](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/components/TRadioGroup/README.md) にあります。Storybookのプレビューでは3方式を切り替えて確認できます。
 
 ## TSelect
 
