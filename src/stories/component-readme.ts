@@ -21,6 +21,8 @@ export function componentReadmeForStorybook(readme: string, currentDocsId?: stri
     '../TCard/README.md': '/docs/components-tcard-rules--docs',
     '../../src/stories/TSwitch.stories.ts': '/story/components-tswitch--default',
     '../TSwitch/README.md': '/docs/components-tswitch-rules--docs',
+    '../../src/stories/TSlider.stories.ts': '/story/components-tslider--default',
+    '../TSlider/README.md': '/docs/components-tslider-rules--docs',
     '../../src/stories/TCheckbox.stories.ts': '/story/components-tcheckbox--default',
     '../TCheckbox/README.md': '/docs/components-tcheckbox-rules--docs',
     '../../src/stories/TRadio.stories.ts': '/story/components-tradio--default',

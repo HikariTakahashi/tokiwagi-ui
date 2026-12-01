@@ -15,6 +15,7 @@ Storybookは実コンポーネントの表示と設定変更、利用ルール�
 
 | コンポーネント | Controls | 初期値 |
 | --- | --- | --- |
+| TSlider | framework・value・min・max・step・validationMin・validationMax・unit・label・description・error・tone・disabled | React・50・0〜100・刻み1・上下限なし・表示倍率・blue・有効 |
 | TSwitch | framework・checked・label・description・error・tone・disabled・required | React・オフ・通知を受け取る・補足等なし・blue・有効・任意 |
 | TCheckbox | framework・checked・indeterminate・label・description・error・tone・disabled・required | React・未選択・カレンダーを表示・補足等なし・blue・有効・任意 |
 | TRadio | framework・checked・label・description・error・tone・disabled・required | React・未選択・月曜日・補足等なし・blue・有効・任意 |
@@ -39,6 +40,8 @@ Storybookは実コンポーネントの表示と設定変更、利用ルール�
 方式はReact・Vue・Astroの順とし、切り替えても他の設定を保持します。TIconの公開名は336種、サイズは16・20・24・32px、色は継承・ニュートラル・7色のプライマリーから選びます。色はbell-offと同じ既存トークンへのmappingで指定し、URLには選択肢のキーを保持します。TLogo・TBrandは32・64・128pxで、原本の固定配色と余白を維持します。
 
 TButtonの方式はReact・Vue・Astroから選択し、切り替え時も文言・色・size・前後アイコン・無効状態を保持します。sizeはsm/md/lg（既定lg）の標準select、leadingIconとtrailingIconはなし（既定）と全公開名から選択し、URL再読み込みでも復元します。文言は共通の文字コード保存で復元し、空白だけの場合は「操作」を表示します。Astroは実TButtonとサイズに応じた実TIconの生成済みHTMLを使い、文言をtextContentで反映します。
+
+TSliderは公開部品を1つ表示し、操作範囲と判定用の上下限を個別に変更できます。つまみの操作は`value`に反映し、単位・文言は文字コードでURLから復元します。Astroは生成済みの公開部品に値と目盛りを反映し、入力要素を再利用します。
 
 ## 利用ルール
 

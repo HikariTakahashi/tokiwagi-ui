@@ -13,6 +13,7 @@ mock.module('virtual:tkw-astro-buttons', () => ({ default: '/astro-buttons.json'
 mock.module('virtual:tkw-astro-cards', () => ({ default: '/astro-cards.json' }));
 mock.module('virtual:tkw-astro-sidebars', () => ({ default: '/astro-sidebars.json' }));
 mock.module('virtual:tkw-astro-switches', () => ({ default: '/astro-switches.json' }));
+mock.module('virtual:tkw-astro-sliders', () => ({ default: '/astro-sliders.json' }));
 mock.module('virtual:tkw-astro-checkboxes', () => ({ default: '/astro-checkboxes.json' }));
 mock.module('virtual:tkw-astro-radios', () => ({ default: '/astro-radios.json' }));
 mock.module('virtual:tkw-astro-selects', () => ({ default: '/astro-selects.json' }));
@@ -24,6 +25,7 @@ const brand = await import('../TBrand.stories');
 const text = await import('../TText.stories');
 const button = await import('../TButton.stories');
 const switchStory = await import('../TSwitch.stories');
+const slider = await import('../TSlider.stories');
 const checkbox = await import('../TCheckbox.stories');
 const radio = await import('../TRadio.stories');
 const radioGroup = await import('../TRadioGroup.stories');
@@ -59,6 +61,7 @@ test('コンポーネントストーリーはbell-offと同じ最小構成を持
   for (const [name, story, controls] of [
     ['TCard', card, ['framework', 'view', 'variant', 'size', 'as', 'title', 'description', 'text', 'href']],
     ['TSwitch', switchStory, ['framework', 'checked', 'label', 'description', 'error', 'tone', 'disabled', 'required']],
+    ['TSlider', slider, ['framework', 'value', 'min', 'max', 'step', 'validationMin', 'validationMax', 'unit', 'label', 'description', 'error', 'tone', 'disabled']],
     ['TCheckbox', checkbox, ['framework', 'checked', 'indeterminate', 'label', 'description', 'error', 'tone', 'disabled', 'required']],
     ['TRadio', radio, ['framework', 'checked', 'label', 'description', 'error', 'tone', 'disabled', 'required']],
     ['TRadioGroup', radioGroup, ['framework', 'value', 'label', 'description', 'error', 'orientation', 'tone', 'disabled', 'required', 'disableSaturday']],
@@ -152,6 +155,7 @@ test('args更新ではVueアプリを再利用し、方式切り替えと離脱�
     mock.module('virtual:tkw-astro-cards',()=>({default:'/cards.json'}));
     mock.module('virtual:tkw-astro-sidebars',()=>({default:'/sidebars.json'}));
     mock.module('virtual:tkw-astro-switches',()=>({default:'/switches.json'}));
+    mock.module('virtual:tkw-astro-sliders',()=>({default:'/sliders.json'}));
     mock.module('virtual:tkw-astro-checkboxes',()=>({default:'/checkboxes.json'}));
     mock.module('virtual:tkw-astro-radios',()=>({default:'/radios.json'}));
     mock.module('virtual:tkw-astro-selects',()=>({default:'/selects.json'}));

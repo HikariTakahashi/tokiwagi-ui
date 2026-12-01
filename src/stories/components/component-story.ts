@@ -21,13 +21,15 @@ export function componentStoryParameters(controls: string[]) {
 export function renderComponentStory(props: ComponentPreviewProps) {
   const preview = useMemo(() => {
     const isRadio = props.component === 'TRadio' || props.component === 'TRadioGroup';
-    const block = props.component.startsWith('TSidebar') || props.component === 'TText' || props.component === 'TCard' || isRadio;
+    const block = props.component.startsWith('TSidebar') || props.component === 'TText' || props.component === 'TCard'
+      || props.component === 'TSlider' || isRadio;
     const host = document.createElement(block || props.component.startsWith('THeader') ? 'div' : 'span');
     host.style.display = block ? 'block' : 'inline-flex';
     if (isRadio) host.style.maxWidth = 'min(32rem, calc(100vw - 2rem))';
     if (props.component.startsWith('TSidebar')) host.style.width = 'min(960px, calc(100vw - 2rem))';
     if (props.component === 'TCard') host.style.width = 'min(414px, calc(100vw - 2rem))';
     if (props.component === 'TText') host.style.width = 'min(32rem, calc(100vw - 2rem))';
+    if (props.component === 'TSlider') host.style.width = 'min(26rem, calc(100vw - 2rem))';
     return { host, root: createRoot(host) };
   }, []);
   useEffect(() => () => preview.root.unmount(), [preview]);
