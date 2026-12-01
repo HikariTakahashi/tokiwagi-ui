@@ -89,3 +89,7 @@ export { radioTones, radioOrientations, type RadioTone, type RadioOrientation, t
 export { default as TSwitch } from './TSwitch.astro';
 export type { TSwitchProps } from './TSwitchProps';
 export { switchTones, type SwitchOptions, type SwitchTone } from '../lib/switch';
+
+export { default as TSlider } from './TSlider.astro';
+export type { TSliderProps } from './TSliderProps';
+export { sliderTones, type SliderOptions, type SliderTone } from '../lib/slider';

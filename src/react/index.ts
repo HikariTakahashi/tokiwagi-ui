@@ -58,3 +58,6 @@ export { radioTones, radioOrientations, type RadioTone, type RadioOrientation, t
 
 export { TSwitch, type TSwitchProps } from './TSwitch';
 export { switchTones, type SwitchOptions, type SwitchTone } from '../lib/switch';
+
+export { TSlider, type TSliderProps } from './TSlider';
+export { sliderTones, type SliderOptions, type SliderTone } from '../lib/slider';

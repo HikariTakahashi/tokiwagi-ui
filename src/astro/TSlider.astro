@@ -1,0 +1,55 @@
+---
+import { sliderState, sliderValueText } from '../lib/slider';
+import type { TSliderProps } from './TSliderProps';
+
+interface Props extends TSliderProps {}
+const { label, description, unit, error, tone, min, max, step, validationMin, validationMax, value, defaultValue,
+  id: suppliedId, class: className, 'aria-describedby': describedBy, 'aria-invalid': invalid, ...attributes } = Astro.props;
+const id = suppliedId ?? `tkw-slider-${crypto.randomUUID()}`;
+const state = sliderState(id, {
+  label, description, unit, error, tone, min, max, step, validationMin, validationMax, defaultValue,
+}, value, describedBy);
+---
+<tkw-slider class="tkw-slider" dir={attributes.dir} data-tone={state.tone} data-unit={state.unit} data-error={error}
+  data-validation-min={validationMin} data-validation-max={validationMax} data-invalid={invalid}
+  data-description-ids={state.descriptions}>
+  <span class="tkw-slider__heading">
+    <label for={id} hidden={!label}>{label}</label>
+    <output for={id} aria-hidden="true">{state.view.text}</output>
+  </span>
+  <span class="tkw-slider__rail" style={{ '--tkw-slider-fraction': state.position / 100 }}>
+    {state.labels.filter(mark => mark.kind === 'lower' || mark.kind === 'upper').map(mark =>
+      <span class="tkw-slider__marker" data-slider-marker={mark.kind} aria-hidden="true"
+        style={{ '--tkw-slider-fraction': mark.position / 100 }}></span>)}
+    <input {...attributes} id={id} type="range" class:list={['tkw-slider__input', className]}
+      min={state.min} max={state.max} step={state.step} value={state.current}
+      aria-valuetext={state.view.ariaValueText} aria-describedby={state.describedBy}
+      aria-invalid={state.view.message ? 'true' : invalid} />
+  </span>
+  <span class="tkw-slider__labels" aria-hidden="true">
+    {state.labels.map(mark => <span data-slider-label={mark.kind} data-position={mark.position}
+      style={{ '--tkw-slider-fraction': mark.position / 100 }}>{mark.text}</span>)}
+  </span>
+  <span class="tkw-slider__description" id={state.descriptionId} hidden={!description}>{description}</span>
+  {state.boundaries.map(boundary => <span class="tkw-slider__visually-hidden" id={boundary.id}
+    data-slider-boundary={boundary.kind}>{boundary.title} {sliderValueText(boundary.value, state.unit)}</span>)}
+  <span class="tkw-slider__error" id={state.errorId} role="alert" hidden={!state.view.message}>{state.view.message}</span>
+</tkw-slider>
+
+<script>
+  import { connectSlider } from '../lib/slider-dom';
+
+  if (!customElements.get('tkw-slider')) {
+    customElements.define('tkw-slider', class extends HTMLElement {
+      private disconnect?: () => void;
+
+      connectedCallback() {
+        this.disconnect = connectSlider(this);
+      }
+
+      disconnectedCallback() {
+        this.disconnect?.();
+      }
+    });
+  }
+</script>
