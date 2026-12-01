@@ -5,6 +5,10 @@ import switchesUrl from 'virtual:tkw-astro-switches';
 import { AstroSwitchPreview, type SwitchPreviewOptions } from './SwitchPreview';
 import { TSwitch as ReactTSwitch } from 'tokiwagi-ui/react';
 import { TSwitch as VueTSwitch } from 'tokiwagi-ui/vue';
+import slidersUrl from 'virtual:tkw-astro-sliders';
+import { AstroSliderPreview, type SliderPreviewOptions } from './SliderPreview';
+import { TSlider as ReactTSlider } from 'tokiwagi-ui/react';
+import { TSlider as VueTSlider } from 'tokiwagi-ui/vue';
 import checkboxesUrl from 'virtual:tkw-astro-checkboxes';
 import { AstroCheckboxPreview, type CheckboxPreviewOptions } from './CheckboxPreview';
 import { TCheckbox as ReactTCheckbox } from 'tokiwagi-ui/react';
@@ -58,6 +62,7 @@ type SharedComponentPreviewProps = { framework: Framework } & (
   | CardPreviewOptions
   | CheckboxPreviewOptions
   | SwitchPreviewOptions
+  | SliderPreviewOptions
   | RadioStories
   | SelectPreviewOptions
   | LinkButtonPreviewOptions
@@ -87,6 +92,7 @@ const loadCards = createAstroPreviewLoader<AstroCardPreviews>(cardsUrl);
 const loadTexts = createAstroPreviewLoader<AstroTextPreviews>(textsUrl);
 const loadRadios = createAstroPreviewLoader<RadioPreviews>(radiosUrl);
 const loadSwitches = createAstroPreviewLoader<string>(switchesUrl);
+const loadSliders = createAstroPreviewLoader<string>(slidersUrl);
 const loadCheckboxes = createAstroPreviewLoader<string>(checkboxesUrl);
 const loadSelects = createAstroPreviewLoader<AstroSelectPreviews>(selectsUrl);
 const loadButtons = createAstroPreviewLoader<AstroButtonPreviews>(buttonsUrl);
@@ -120,6 +126,11 @@ function VuePreview(args: ComponentPreviewProps) {
         const { component, framework, checked: modelValue, onCheckedChange, ...options } = value;
         return h(VueTSwitch, { ...options, modelValue, 'aria-label': options.label.trim() ? undefined : '通知を受け取る',
           'onUpdate:modelValue': onCheckedChange });
+      }
+      if (value.component === 'TSlider') {
+        const { component, framework, value: modelValue, onValueChange, ...options } = value;
+        return h(VueTSlider, { ...options, modelValue, 'aria-label': options.label.trim() ? undefined : '表示倍率',
+          'onUpdate:modelValue': onValueChange });
       }
       if (value.component === 'TCheckbox') {
         const { component, framework, checked: modelValue, onCheckedChange, ...options } = value;
@@ -158,6 +169,7 @@ function VuePreview(args: ComponentPreviewProps) {
     return () => app.unmount();
   }, [id, props]);
   if (args.component === 'TRadio' || args.component === 'TRadioGroup') return <div ref={host} />;
+  if (args.component === 'TSlider') return <div ref={host} />;
   if (args.component === 'TButton') {
     return <span ref={host} style={{ display: 'inline-flex' }} />;
   }
@@ -196,6 +208,15 @@ export function ComponentPreview(args: ComponentPreviewProps) {
       onChange={event => onCheckedChange?.(event.currentTarget.checked)} />;
     return <AstroComponentPreview load={loadSwitches}>{html =>
       <AstroSwitchPreview html={html} options={args} id={`${prefix}-switch`} />
+    }</AstroComponentPreview>;
+  }
+  if (args.component === 'TSlider') {
+    const { component, framework, onValueChange, ...options } = args;
+    if (framework === 'vue') return <VuePreview {...args} />;
+    if (framework === 'react') return <ReactTSlider {...options} aria-label={options.label.trim() ? undefined : '表示倍率'}
+      onChange={event => onValueChange?.(event.currentTarget.valueAsNumber)} />;
+    return <AstroComponentPreview load={loadSliders}>{html =>
+      <AstroSliderPreview html={html} options={args} id={`${prefix}-slider`} />
     }</AstroComponentPreview>;
   }
   if (args.component === 'TCheckbox') {

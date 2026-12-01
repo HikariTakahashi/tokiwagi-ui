@@ -12,6 +12,7 @@ import 'tokiwagi-ui/text.css';
 import 'tokiwagi-ui/select.css';
 import 'tokiwagi-ui/checkbox.css';
 import 'tokiwagi-ui/switch.css';
+import 'tokiwagi-ui/slider.css';
 import 'tokiwagi-ui/radio.css';
 import '../src/stories/components/header-preview.css';
 import '../src/styles/storybook.css';

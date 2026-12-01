@@ -1,6 +1,6 @@
 # コンポーネントの使い方
 
-本ページの利用例はMIT対象のTSwitch・TRadio・TRadioGroup・TCheckbox・TCardと構造パーツ・TButton・TText・TIcon・THeader・THeaderSection・THeaderButton・THeaderLink・THeaderButtonGroupです。[ライセンス適用範囲](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/LICENSE-SCOPE.md)を確認してください。`TLogo`・`TBrand` は同じ入口からexportされていますがMIT対象外です。既存の詳細・利用例は[ブランド参照資料](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/docs/brand-reference.md)に保存しています。
+本ページの利用例はMIT対象のTSlider・TSwitch・TRadio・TRadioGroup・TCheckbox・TCardと構造パーツ・TButton・TText・TIcon・THeader・THeaderSection・THeaderButton・THeaderLink・THeaderButtonGroupです。[ライセンス適用範囲](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/LICENSE-SCOPE.md)を確認してください。`TLogo`・`TBrand` は同じ入口からexportされていますがMIT対象外です。既存の詳細・利用例は[ブランド参照資料](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/docs/brand-reference.md)に保存しています。
 
 ## 導入方法と対象環境
 
@@ -32,6 +32,81 @@ bun add ../tokiwagi-ui
 プライマリーとライム・オレンジの `-on` は白です。イエローの通常・ホバー・押下は、ユーザー指定の白文字を使う基準不足の例外です。通常・ホバーは大きな文字の3:1、押下は通常サイズの文字の4.5:1を満たしません。他のプライマリーとライム・オレンジの基準色・`-hover` 上では24px以上の文字など、大きな文字やアイコンに使います。通常サイズの文字には、`-subtle` と濃い `-on-subtle` の組み合わせなど、4.5:1以上の配色を使います。
 
 Tailwind CSS v4の利用側では、既存のTailwindエントリに `@import "tokiwagi-ui/tokens/tailwind.css";` を追加して共有テーマを読み込めます。`@theme inline` は既存トークンを参照します。このテーマ自体はPreflightを読み込みません。
+
+## TSlider
+
+`tokiwagi-ui/slider.css` を一度読み込み、`tokiwagi-ui/react`、`tokiwagi-ui/vue` または `tokiwagi-ui/astro` から `TSlider` を利用します。各入口は `TSliderProps`、`SliderOptions`、`SliderTone`、`sliderTones` も公開します。[利用ルール](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/components/TSlider/README.md)
+
+| 設定 | 指定と既定値 |
+| --- | --- |
+| `min`、`max` | 操作範囲。有限の数値で `min <= max`。既定は0と100 |
+| `step` | 正の有限の数値、または刻みを指定しない `'any'`。既定は1 |
+| `defaultValue` | 非制御の初期値。既定は操作範囲の中間値。操作範囲と刻みに合わせて丸める |
+| `value`、`modelValue` | Reactは `value`、Vueは `modelValue` で制御する。Astroの `value` は初期値として `defaultValue` より優先される |
+| `validationMin`、`validationMax` | エラー判定の境界。個別に省略可。設定する場合は操作範囲内とし、下限は上限以下にする。境界値を含む |
+| `unit` | 現在値・目盛り・読み上げ用の単位。既定は空文字。空白が必要なら `' dB'` のように指定する |
+| `label`、`description`、`error` | 項目名、補足、利用側のエラーメッセージ。明示した `error` は境界エラーのメッセージより優先される |
+| `tone` | green / teal / blue / violet / rose / coral / amber。既定はblue |
+
+`name`、`id`、`form`、`disabled`、関連する `aria-*`・`data-*`・イベントなどは入力へ渡します。項目名は `label`、外部ラベル、`aria-label`、`aria-labelledby` のいずれかで付けます。複数ルートのSSRでは、Reactの `identifierPrefix`、Vueの `app.config.idPrefix` をルートごとに分け、SSRとクライアントで揃えます。Astroは初回HTMLに関連付けを出力し、同梱スクリプトで値と表示を同期します。
+
+`name` の値は数値の文字列としてフォームに入ります。無効状態の入力は送信されません。フォームのリセットは非制御の入力とAstroを初期値に戻します。React・Vueの制御値をリセットするときは親のリセット処理で値を更新します。判定用の上下限は入力のエラー表示に使い、送信可否・保存は利用側で検証します。
+
+### React
+
+```tsx
+import { useState } from 'react';
+import { TSlider } from 'tokiwagi-ui/react';
+import 'tokiwagi-ui/slider.css';
+
+export function ZoomSetting() {
+  const [zoom, setZoom] = useState(120);
+  return (
+    <form onReset={() => setZoom(120)}>
+      <TSlider label="表示倍率" name="zoom" min={50} max={200} step={10}
+        value={zoom} unit="%" validationMin={80} validationMax={150}
+        onChange={event => setZoom(event.currentTarget.valueAsNumber)} />
+      <button type="reset">戻す</button>
+    </form>
+  );
+}
+```
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { TSlider } from 'tokiwagi-ui/vue';
+import 'tokiwagi-ui/slider.css';
+
+const zoom = ref(120);
+</script>
+
+<template>
+  <form @reset="zoom = 120">
+    <TSlider v-model="zoom" label="表示倍率" name="zoom" :min="50" :max="200"
+      :step="10" unit="%" :validation-min="80" :validation-max="150" />
+    <button type="reset">戻す</button>
+  </form>
+</template>
+```
+
+### Astro
+
+```astro
+---
+import { TSlider } from 'tokiwagi-ui/astro';
+import 'tokiwagi-ui/slider.css';
+---
+<form>
+  <TSlider label="表示倍率" name="zoom" min={50} max={200} step={10}
+    defaultValue={120} unit="%" validationMax={150} />
+  <button type="reset">戻す</button>
+</form>
+```
+
+Astroで値の変更をアプリに反映する場合は、ネイティブ入力の `input` または `change` を購読します。整数の送信値と単位を付けた表示値を併用できます。
 
 ## TSwitch
 

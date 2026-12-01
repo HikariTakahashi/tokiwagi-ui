@@ -19,7 +19,8 @@
     "./select.css": "./src/styles/select.css",
     "./checkbox.css": "./src/styles/checkbox.css",
     "./radio.css": "./src/styles/radio.css",
-    "./switch.css": "./src/styles/switch.css"
+    "./switch.css": "./src/styles/switch.css",
+    "./slider.css": "./src/styles/slider.css"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

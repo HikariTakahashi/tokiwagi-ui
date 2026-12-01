@@ -10,13 +10,14 @@ import 'tokiwagi-ui/link-button.css';
 import 'tokiwagi-ui/radio.css';
 import 'tokiwagi-ui/select.css';
 import 'tokiwagi-ui/sidebar.css';
+import 'tokiwagi-ui/slider.css';
 import 'tokiwagi-ui/switch.css';
 import 'tokiwagi-ui/text.css';
 import {
   TBrand, TButton, TCard, TCardHeader, TCardTitle, TCardDescription, TCardBody,
   TCheckbox, THeader, THeaderSection, THeaderLink, THeaderButton, THeaderButtonGroup,
   TIcon, TLink, TLinkButton, TLogo, TRadioGroup, TSelect, TSidebarLayout, TSidebar,
-  TSidebarHeader, TSidebarBody, TSidebarFooter, TSidebarMain, TSwitch, TText,
+  TSidebarHeader, TSidebarBody, TSidebarFooter, TSidebarMain, TSlider, TSwitch, TText,
 } from 'tokiwagi-ui/astro';
 import { colors } from '../lib/palette';
 
@@ -71,6 +72,12 @@ const families = [
     description: '機能のオン・オフを切り替える。',
     usage: '通知の受信や自動更新など、機能の有効・無効を設定するときに使います。',
     parts: [['TSwitch', '項目名を固定し、つまみの位置でオン・オフを伝えるスイッチ。']],
+  },
+  {
+    id: 'sliders', title: 'スライダー', name: 'TSlider', category: 'action',
+    description: '決められた範囲の数値を調整する。',
+    usage: '表示倍率など、操作中に現在値を確認したい設定に使います。',
+    parts: [['TSlider', '操作できる範囲と、入力を受け付ける範囲を指定できるスライダー。']],
   },
   {
     id: 'text', title: 'テキスト', name: 'TText', category: 'display',
@@ -209,6 +216,8 @@ const weekStartOptions = [
                 {family.id === 'checkboxes' && <TCheckbox label="カレンダーを表示" defaultChecked />}
                 {family.id === 'radios' && <TRadioGroup name="week-start-demo" label="週の開始曜日" options={weekStartOptions} defaultValue="monday" orientation="horizontal" />}
                 {family.id === 'switches' && <TSwitch label="通知を受け取る" defaultChecked />}
+                {family.id === 'sliders' && <TSlider label="表示倍率" min={50} max={200} step={10} defaultValue={120}
+                  unit="%" validationMin={80} validationMax={150} />}
                 {family.id === 'text' && <div class="component-text-demo"><TText size="lg" weight="bold">伝わる、文字のかたち。</TText><TText as="p">毎日の情報を、読みやすく。</TText><TText as="p" size="sm" tone="muted">補足することばにも、同じルールを。</TText></div>}
                 {family.id === 'cards' && <TCard class="component-project-card" size="sm">
                   <TCardHeader><TCardTitle as="h4">新しいプロジェクト</TCardTitle><TCardDescription>アイデアを、次の一歩へ。</TCardDescription></TCardHeader>
