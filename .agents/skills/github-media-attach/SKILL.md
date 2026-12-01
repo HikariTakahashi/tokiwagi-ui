@@ -1,6 +1,6 @@
 ---
 name: github-media-attach
-description: Tokiwagi UIのUI変更の画面確認・撮影や、スクリーンショット・動画のPR・Issue・コメントへの添付と表示確認に使う。PRの添付画像は原則としてCLI/APIで確認する。
+description: Tokiwagi UIのUI変更の画面確認・撮影や、スクリーンショット・動画のPR・Issue・コメントへの添付と表示確認に使う。PRの添付画像は原則としてCLI/API、添付動画はCLIからヘッドレスブラウザーを起動して確認する。
 ---
 
 # スクリーンショット・動画のGitHub添付
@@ -45,13 +45,76 @@ gh pr edit PR_NUMBER --repo HikariTakahashi/tokiwagi-ui \
 - 本文にないファイルは末尾に追加される。既存本文への末尾追加だけなら `gh pr edit PR_NUMBER --repo HikariTakahashi/tokiwagi-ui --attach '/absolute/path/screenshot.png#画面の説明'` も使える。動画には `#` を付けない。
 - 同じファイルを二重指定しない。複数添付は `--attach` を繰り返す。未公開のローカルパスだけをPR本文に残さず、添付成功後のURLを使う。
 
+## PR本文の添付動画を確認する
+
+1. `gh pr view PR_NUMBER --repo HikariTakahashi/tokiwagi-ui --json body --jq .body` などで投稿後のPR本文を読み戻し、「添付ファイル」欄の動画の位置と本数を確認する。CLIからPlaywrightなどのヘッドレスブラウザーを起動し、PRの会話ページを開く。
+2. PR本文の動画プレーヤーを表示する。折りたたまれていれば開き、各動画を再生して `currentTime` が再生前の値より進むことと、`play()` の失敗や `video.error` がないことを確認する。
+3. 添付URLを直接開いた場合だけ再生できたときは、確認できた範囲と、PR本文のプレーヤーを確認できなかった具体的な理由をPRの検証欄に記録する。URLの取得や埋め込みHTMLの確認だけで再生済みとは扱わない。
+
+以下はPlaywrightとChromiumで公開PRを確認する例。依存関係をインストール済みのリポジトリルートで、`PR_NUMBER` と `VIDEO_COUNT` を対象のPR番号と本文の動画本数に置き換える。Chromiumが未導入なら `bunx playwright install chromium` で準備する。認証が必要なPRでは閲覧権限のあるブラウザーコンテキストで同じ確認を行う。
+
+```sh
+PR_URL=https://github.com/HikariTakahashi/tokiwagi-ui/pull/PR_NUMBER VIDEO_COUNT=1 node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { chromium, expect } from '@playwright/test';
+
+const { PR_URL, VIDEO_COUNT } = process.env;
+const count = Number(VIDEO_COUNT);
+assert.ok(Number.isInteger(count) && count > 0, 'VIDEO_COUNT に動画本数を指定してください');
+
+const browser = await chromium.launch({ headless: true });
+try {
+  const page = await browser.newPage();
+  const response = await page.goto(PR_URL, { waitUntil: 'domcontentloaded', timeout: 20_000 });
+  assert.ok(response?.ok() && page.url() === PR_URL,
+    `PRを開けませんでした（HTTP ${response?.status() ?? '不明'}）`);
+
+  const videos = page.locator('.js-command-palette-pull-body .markdown-body video');
+  await expect(videos).toHaveCount(count, { timeout: 15_000 });
+  for (const [index, video] of (await videos.all()).entries()) {
+    const details = video.locator('xpath=ancestor::details[1]');
+    if (await details.count() && (await details.getAttribute('open')) === null) {
+      await details.locator(':scope > summary').click();
+    }
+    await expect(video).toBeVisible();
+
+    const result = await video.evaluate(async (player) => {
+      const before = player.currentTime;
+      player.muted = true;
+      let started = false;
+      let playError;
+      player.play().then(
+        () => { started = true; },
+        (error) => { playError = error; },
+      );
+      const deadline = performance.now() + 15_000;
+      while (performance.now() < deadline) {
+        if (playError) throw playError;
+        if (player.error) throw new Error(`動画の再生エラー（code=${player.error.code}）`);
+        if (started && !player.seeking && player.currentTime > before) {
+          return { before, after: player.currentTime, error: null };
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      throw new Error('15秒以内に動画の再生位置が進みませんでした');
+    });
+    console.log(JSON.stringify({ video: index + 1, ...result }));
+  }
+} finally {
+  await browser.close();
+}
+JS
+```
+
+GitHubのDOMが変わった場合は、会話ページのDOMでPR本文の範囲を特定してセレクターを調整する。
+
 ## 完了確認と失敗時の対応
 
 - 投稿後にPR・Issue・コメントを読み戻し、指定位置にGitHubの添付URLが入り、元の本文が保たれていることを確認する。
 - PR本文の添付画像は、原則としてCLI/APIで次の2点を確認する。
   1. `gh api repos/HikariTakahashi/tokiwagi-ui/pulls/PR_NUMBER -H 'Accept: application/vnd.github.full+json'` などで `body` と `body_html` を取得する。「添付ファイル」欄の指定位置に、予定した画像がすべて `<img>` として埋め込まれ、代替テキストが合っていることを確認する。
   2. 各画像の添付URLを `curl --fail --location` などで取得し、画像として正常にデコードできることを確認する。HTTPの成功応答に加え、画像デコーダーでファイルを開き、形式と寸法を確認する。
-- PR本文の添付画像をブラウザーで確認するのは、配置や見切れなど実際の画面での見え方まで確認する必要がある場合に限る。Issue・コメントの添付画像の表示と、動画のプレーヤー表示・再生はブラウザーで確認する。
+- PR本文の添付画像をブラウザーで確認するのは、配置や見切れなど実際の画面での見え方まで確認する必要がある場合に限る。PR本文の添付動画は上記のヘッドレスブラウザー手順で確認する。Issue・コメントの添付画像の表示と、添付動画のプレーヤー表示・再生はブラウザーで確認する。
 - 複数ファイルの一部だけ成功した場合、終了コードが非ゼロでも本文は成功分で更新されることがある。再試行前に本文と添付を確認し、失敗分だけを追加して重複を防ぐ。
 - UI変更の撮影・添付・添付後の表示確認のいずれかを実施できない場合は、該当項目と理由を PR に記載する。
 - 完了時は対象PR・Issue・コメントのリンクと添付した素材を報告する。チャットにも画像を表示する場合は実在する絶対パスのMarkdown画像リンクを使う。
