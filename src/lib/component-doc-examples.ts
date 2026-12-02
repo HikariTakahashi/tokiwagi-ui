@@ -3,6 +3,7 @@ import { buttonTones } from './button';
 import { cardSizes, cardVariants } from './card';
 import { checkboxTones } from './checkbox';
 import type { ComponentDocName } from './component-docs';
+import { docExampleStyleImports } from './component-doc-code';
 import { headerSectionPositions, headerTones } from './header';
 import { linkTones } from './link';
 import { linkSizes } from './link-size';
@@ -340,8 +341,10 @@ export function docExampleCode(example: Example, framework: DocFramework, css?: 
   const nodes = example.code ?? example.groups.flatMap(({ samples }) => samples.map(({ node }) => node));
   const tags = new Set<DocPreviewTag>();
   collectTags(nodes, tags);
-  const imports = "import { " + [...tags].join(', ') + " } from 'tokiwagi-ui/" + framework + "';"
-    + (css ? "\nimport 'tokiwagi-ui/" + css + ".css';" : '');
+  const imports = [
+    "import { " + [...tags].join(', ') + " } from 'tokiwagi-ui/" + framework + "';",
+    ...docExampleStyleImports(tags, css).map(style => "import '" + style + "';"),
+  ].join('\n');
   const depth = framework === 'react' ? 3 : framework === 'vue' ? 1 : 0;
   const body = nodes.map(node => nodeCode(node, framework, depth)).join('\n');
 
