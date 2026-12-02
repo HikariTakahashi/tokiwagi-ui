@@ -2,7 +2,7 @@ import { parse, parseExpression } from '@babel/parser';
 import { parse as parseVue, NodeTypes, type ElementNode, type TemplateChildNode } from '@vue/compiler-dom';
 import { buttonSizes } from './button-size';
 import { buttonTones } from './button';
-import { LiveCodeError, maxLiveCodeLength } from './component-doc-code';
+import { docExampleStyleImports, LiveCodeError, maxLiveCodeLength } from './component-doc-code';
 import type { DocFramework, DocPreviewTag } from './component-doc-examples';
 
 type Statement = ReturnType<typeof parse>['program']['body'][number];
@@ -210,11 +210,20 @@ function vueProperty(property: string) {
 }
 
 function checkImports(statements: Statement[], kind: DocFramework, css: string | undefined, offset: number) {
+  const componentSource = 'tokiwagi-ui/' + kind;
+  const tags = new Set<string>();
+  for (const statement of statements) {
+    if (statement.type !== 'ImportDeclaration' || statement.source.value !== componentSource) continue;
+    for (const specifier of statement.specifiers) {
+      if (specifier.type === 'ImportSpecifier') tags.add(specifier.local.name);
+    }
+  }
+  const styles = docExampleStyleImports(tags, css);
   for (const statement of statements) {
     if (statement.type === 'ImportDeclaration') {
       const source = statement.source.value;
-      if (!statement.specifiers.length && css && source === 'tokiwagi-ui/' + css + '.css') continue;
-      if (source === 'tokiwagi-ui/' + kind && statement.specifiers.length && statement.specifiers.every(specifier =>
+      if (!statement.specifiers.length && styles.includes(source)) continue;
+      if (source === componentSource && statement.specifiers.length && statement.specifiers.every(specifier =>
         specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier'
         && specifier.imported.name === specifier.local.name && isPreviewTag(specifier.local.name))) continue;
     }
