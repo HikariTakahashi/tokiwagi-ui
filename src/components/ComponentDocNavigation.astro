@@ -1,0 +1,21 @@
+---
+import { componentDocGroups, componentDocUrl, type ComponentDocName } from '../lib/component-docs';
+
+interface Props {
+  current: ComponentDocName;
+}
+
+const { current } = Astro.props;
+---
+<nav aria-label="コンポーネント">
+  {componentDocGroups.map(({ title, names }) => (
+    <div class="component-doc-menu-group">
+      <p>{title}</p>
+      <ul>
+        {names.map(name => (
+          <li><a href={componentDocUrl(name)} aria-current={current === name ? 'page' : undefined}>{name}</a></li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</nav>
