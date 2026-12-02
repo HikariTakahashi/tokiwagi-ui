@@ -27,6 +27,7 @@ const { section } = Astro.props;
 const storybook = 'http://localhost:6006/';
 const storyUrl = (name: string) => `${storybook}?path=/story/components-${name.toLowerCase()}--default`;
 const ruleUrl = (name: string) => `${storybook}?path=/docs/components-${name.toLowerCase()}-rules--docs`;
+const displayLimit = 6;
 const categories = [
   { value: 'all', label: 'すべて' },
   { value: 'display', label: '表示' },
@@ -156,20 +157,20 @@ const weekStartOptions = [
 ];
 ---
 
-<div class="components-gallery" data-component-gallery>
+<div class="components-gallery" data-component-gallery data-component-limit={displayLimit}>
   <HomeSectionIntro {section}>
     <Fragment slot="count">
       <strong>{families.length}種類の見本を収録</strong> ·
-      <span role="status" aria-live="polite" data-component-count>{families.length}種類を表示</span>
+      <span role="status" aria-live="polite" data-component-count>{Math.min(families.length, displayLimit)}種類を表示</span>
     </Fragment>
   </HomeSectionIntro>
   <div class="components-filters" data-component-filters hidden>
     <TSelect id="component-category" name="component-category" label="分類" size="lg" options={categories} defaultValue="all" aria-controls="component-list" data-component-filter />
   </div>
   <div id="component-list" class="components-grid">
-    {families.map(family => (
+    {families.map((family, index) => (
       <TCard as="article" size="sm" class="component-entry" id={family.id} data-component-category={family.category}
-        aria-labelledby={`${family.id}-title`}>
+        aria-labelledby={`${family.id}-title`} hidden={index >= displayLimit}>
         <TCardBody class={`component-preview component-preview--${family.id}`} role="group" aria-label={`${family.title}の見本`}>
           {family.id === 'buttons' && <div class="component-button-demo">
             <div class="component-demo-actions"><TButton size="sm" tone="neutral-900" weight="normal" leadingIcon="plus" data-demo-add aria-describedby="button-demo-feedback">追加する</TButton><TButton size="sm" tone="neutral-0" weight="normal" data-demo-reset>戻す</TButton></div>
@@ -196,8 +197,8 @@ const weekStartOptions = [
               <TSidebarHeader><TText size="sm" weight="semibold">目次</TText></TSidebarHeader>
               <TSidebarBody>
                 <nav class="component-demo-toc" aria-label="見本の目次">
-                  <TLink href="#cards" size="sm">カード</TLink>
-                  <TLink href="#headers" size="sm">ヘッダー</TLink>
+                  <TLink href={componentDocUrl('TCard')} data-component-target="cards" size="sm">カード</TLink>
+                  <TLink href={componentDocUrl('THeader')} data-component-target="headers" size="sm">ヘッダー</TLink>
                 </nav>
               </TSidebarBody>
               <TSidebarFooter><TText size="sm" tone="muted">共通の部品</TText></TSidebarFooter>
