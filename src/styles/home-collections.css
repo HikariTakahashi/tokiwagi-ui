@@ -1,0 +1,51 @@
+.home-palette-grid, .home-icon-grid { display: grid; gap: 26px 24px; }
+.home-palette-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home-icon-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-icon-grid > li { display: grid; min-inline-size: 0; }
+
+.home-palette-card { position: relative; }
+.home-palette-preview { display: grid; align-items: center; min-block-size: 122px; }
+.home-palette-action, .home-icon-card { min-block-size: 100%; }
+.home-swatches, .home-neutral-swatches { display: grid; align-items: start; gap: 6px; }
+.home-swatches { grid-template-columns: repeat(auto-fit, minmax(min(100%, 44px), 1fr)); }
+.home-neutral-swatches { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.home-color-swatch {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  color: inherit;
+  font-size: .75rem;
+  text-align: center;
+  text-decoration: none;
+}
+.home-swatch-color { display: block; block-size: 48px; border-radius: 5px; }
+.home-neutral-swatches > :first-child { box-shadow: inset 0 0 0 1px var(--tkw-color-neutral-200); }
+.home-palette-link { color: inherit; text-decoration: none; }
+.home-palette-link::after { position: absolute; inset: 0; border-radius: inherit; content: ''; }
+.home-palette-card .tkw-card-title { font-size: 1.0625rem; }
+.home-palette-link:hover, .home-palette-action:hover .tkw-card-title, .home-icon-card:hover code {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.home-palette-link:focus-visible::after, .home-color-swatch:is(:hover, :focus-visible) {
+  outline: 2px solid var(--tkw-color-neutral-900);
+  outline-offset: 2px;
+}
+.home-palette-link:focus-visible::after { outline-offset: -3px; }
+
+.home-icon-body { display: grid; gap: 8px; text-align: center; }
+.home-icon-card code { overflow-wrap: anywhere; font: .8125rem/1.5 var(--tkw-font-family-mono); }
+.home-icon-preview { display: grid; min-block-size: 72px; place-items: center; }
+
+@media (max-width: 680px) {
+  .home-icon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+}
+@media (max-width: 490px) {
+  .home-palette-grid { grid-template-columns: minmax(0, 1fr); }
+}

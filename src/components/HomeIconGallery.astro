@@ -1,0 +1,25 @@
+---
+import { TCard, TCardActionArea, TCardBody } from 'tokiwagi-ui/astro';
+import { homeIconLimit, homeIcons } from '../lib/home-icons';
+
+const initialNames = new Set(['bell', 'calendar', 'square-check', 'search', 'clock', 'plus', 'triangle-check', 'task',
+  'arrow-top-right', 'link', 'check', 'circle-check']);
+const initialIcons = [
+  ...homeIcons.filter(icon => initialNames.has(icon.name)),
+  ...homeIcons.filter(icon => !initialNames.has(icon.name)),
+].slice(0, homeIconLimit);
+---
+<ul class="home-icon-grid" data-home-icon-gallery>
+  {initialIcons.map(({ name, src, href }) => (
+    <li>
+      <TCard size="sm">
+        <TCardActionArea class="home-icon-card" href={href} data-home-icon-card>
+          <TCardBody class="home-icon-body">
+            <span class="home-icon-preview"><img src={src} width="32" height="32" alt="" loading="lazy" /></span>
+            <code>{name}</code>
+          </TCardBody>
+        </TCardActionArea>
+      </TCard>
+    </li>
+  ))}
+</ul>
