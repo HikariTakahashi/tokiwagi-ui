@@ -1,0 +1,60 @@
+.components-gallery, .components-gallery * { box-sizing: border-box; }
+.components-gallery :is(h3, p) { margin: 0; }
+.components-filters { inline-size: 12rem; max-inline-size: 100%; margin-inline-start: auto; margin-block-end: 28px; }
+.components-filters > .tkw-select-field { inline-size: 100%; }
+.components-filters[hidden], .component-entry[hidden] { display: none; }
+.components-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; align-items: start; }
+.component-entry { scroll-margin-block-start: 60px; }
+.component-entry > .component-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 24px;
+  border-block-end: 1px solid var(--tkw-color-neutral-200);
+}
+.component-preview--buttons { background: var(--tkw-color-primary-green-subtle); }
+.component-preview--selects { background: var(--tkw-color-primary-rose-subtle); }
+.component-preview--cards { background: var(--tkw-color-primary-violet-subtle); }
+.component-preview--sidebars { background: var(--tkw-color-primary-blue-subtle); }
+.component-button-demo, .component-link-demo { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.component-demo-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.component-preview .component-demo-feedback { color: var(--tkw-color-neutral-600); font-size: .75rem; text-align: center; }
+.component-text-demo { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.component-project-card { max-width: 260px; }
+.component-project-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: .75rem; }
+.component-project-tags span { padding: 2px 8px; border-radius: 5px; background: var(--tkw-color-primary-green-subtle); color: var(--tkw-color-primary-green-on-subtle); }
+.component-project-tags span + span { background: var(--tkw-color-primary-violet-subtle); color: var(--tkw-color-primary-violet-on-subtle); }
+.component-header-demo { display: flex; flex-direction: column; gap: 18px; min-width: 0; width: 100%; }
+.component-sidebar-demo { min-height: 140px; }
+.component-sidebar-demo .tkw-sidebar-main { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.component-demo-toc { display: flex; flex-direction: column; gap: 8px; }
+.component-icon-demo { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 24px; }
+.component-icon-demo > span { display: flex; align-items: center; flex-direction: column; gap: 10px; }
+.component-brand-demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.component-entry-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.component-entry-heading h3 { font-size: 1.25rem; font-weight: 600; }
+.component-entry-heading code { color: var(--tkw-color-neutral-600); font-size: .75rem; }
+.component-details summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; font-size: .875rem; cursor: pointer; list-style: none; }
+.component-details summary::-webkit-details-marker { display: none; }
+.component-details summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.component-details-icon { display: inline-flex; flex: none; }
+.component-details[open] .component-details-icon { transform: rotate(45deg); }
+.component-details-content { padding-block: 16px 8px; border-block-start: 1px solid var(--tkw-color-neutral-200); }
+.component-parts { display: flex; flex-direction: column; gap: 14px; margin-block: 18px; }
+.component-parts dt { font-size: .875rem; }
+.component-parts dd { margin: 4px 0 0; color: var(--tkw-color-neutral-600); font-size: .875rem; line-height: 1.7; }
+.component-reference-links { display: flex; flex-wrap: wrap; gap: 12px 16px; margin-block-start: 16px; }
+.component-entry .component-story-links { justify-content: flex-start; gap: 4px 14px; }
+@media (max-width: 1050px) {
+  .components-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .components-filters { margin-inline-start: 0; }
+  .components-grid { grid-template-columns: 1fr; gap: 32px; }
+  .component-entry > .component-preview { min-height: 190px; }
+}
+@media (pointer: coarse) {
+  .component-details summary { min-height: 44px; }
+  .component-reference-links { gap: 16px; }
+}
