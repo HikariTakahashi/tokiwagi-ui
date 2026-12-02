@@ -1,0 +1,243 @@
+---
+import '../styles/component-gallery.css';
+import type { ComponentProps } from 'astro/types';
+import 'tokiwagi-ui/button.css';
+import 'tokiwagi-ui/checkbox.css';
+import 'tokiwagi-ui/header.css';
+import 'tokiwagi-ui/link.css';
+import 'tokiwagi-ui/link-button.css';
+import 'tokiwagi-ui/radio.css';
+import 'tokiwagi-ui/select.css';
+import 'tokiwagi-ui/sidebar.css';
+import 'tokiwagi-ui/slider.css';
+import 'tokiwagi-ui/switch.css';
+import 'tokiwagi-ui/text.css';
+import {
+  TBrand, TButton, TCard, TCardHeader, TCardTitle, TCardDescription, TCardBody, TCardFooter,
+  TCheckbox, THeader, THeaderSection, THeaderButton, THeaderButtonGroup,
+  TIcon, TLink, TLinkButton, TLogo, TRadioGroup, TSelect, TSidebarLayout, TSidebar,
+  TSidebarHeader, TSidebarBody, TSidebarFooter, TSidebarMain, TSlider, TSwitch, TText,
+} from 'tokiwagi-ui/astro';
+import { componentDocUrl, type ComponentDocName } from '../lib/component-docs';
+import HomeSectionIntro from './HomeSectionIntro.astro';
+
+type Props = ComponentProps<typeof HomeSectionIntro>;
+const { section } = Astro.props;
+
+const storybook = 'http://localhost:6006/';
+const storyUrl = (name: string) => `${storybook}?path=/story/components-${name.toLowerCase()}--default`;
+const ruleUrl = (name: string) => `${storybook}?path=/docs/components-${name.toLowerCase()}-rules--docs`;
+const categories = [
+  { value: 'all', label: 'すべて' },
+  { value: 'display', label: '表示' },
+  { value: 'action', label: '操作・入力' },
+  { value: 'layout', label: 'レイアウト' },
+];
+const families = [
+  {
+    id: 'buttons', title: 'ボタン', name: 'TButton', category: 'action',
+    description: '実行する操作を、分かりやすく。',
+    usage: '保存・追加など、その場で処理を実行するときに。ページを移動する導線にはリンクを使います。',
+    parts: [['TButton', '文字とアイコンで操作を伝えるボタン。色・サイズ・無効状態を揃えます。']],
+  },
+  {
+    id: 'links', title: 'リンク', name: 'TLink', displayName: 'TLink / TLinkButton', category: 'action',
+    description: '次に進む場所を、自然に伝える。',
+    usage: '別のページや資料へ進むときに。文章中の導線と、強調したい導線で使い分けます。',
+    parts: [
+      ['TLink', '本文の書式を引き継ぐ、下線付きのリンク。'],
+      ['TLinkButton', 'ボタンの見た目で、移動先を強調するリンク。'],
+    ],
+  },
+  {
+    id: 'selects', title: 'セレクト', name: 'TSelect', category: 'action',
+    description: '選択肢から、ひとつを選ぶ。',
+    usage: 'プロジェクトや並び順など、候補が決まった項目の単一選択に。ラベルを添えて、何を選ぶか伝えます。',
+    parts: [['TSelect', 'ラベル・説明・エラー表示を関連付けられる、ネイティブの選択欄。']],
+  },
+  {
+    id: 'checkboxes', title: 'チェックボックス', name: 'TCheckbox', category: 'action',
+    description: '項目ごとの選択を切り替える。',
+    usage: '表示するカレンダーなど、複数の項目から必要なものを選ぶときに。一括選択では、一部だけ選ばれている状態も表示できます。',
+    parts: [['TCheckbox', '項目名でも切り替えられ、補足やエラーを入力に関連付けられます。']],
+  },
+  {
+    id: 'radios', title: 'ラジオボタン', name: 'TRadioGroup', displayName: 'TRadio / TRadioGroup', category: 'action',
+    description: '候補を並べて、1つ選ぶフォーム部品。',
+    usage: '週の開始曜日や通知の頻度など、選ぶ前に候補を見比べたいときに使います。',
+    parts: [
+      ['TRadio', '送信用の値と表示名を持つ、個別の選択肢。'],
+      ['TRadioGroup', 'グループ名と候補をまとめ、選択値を1件に保つ部品。'],
+    ],
+  },
+  {
+    id: 'switches', title: 'スイッチ', name: 'TSwitch', category: 'action',
+    description: '機能のオン・オフを切り替える。',
+    usage: '通知の受信や自動更新など、機能の有効・無効を設定するときに使います。',
+    parts: [['TSwitch', '項目名を固定し、つまみの位置でオン・オフを伝えるスイッチ。']],
+  },
+  {
+    id: 'sliders', title: 'スライダー', name: 'TSlider', category: 'action',
+    description: '決められた範囲の数値を調整する。',
+    usage: '表示倍率など、操作中に現在値を確認したい設定に使います。',
+    parts: [['TSlider', '操作できる範囲と、入力を受け付ける範囲を指定できるスライダー。']],
+  },
+  {
+    id: 'text', title: 'テキスト', name: 'TText', category: 'display',
+    description: '情報の強弱と、読みやすさを整える。',
+    usage: '本文、補助文、状態メッセージに。サイズ・太さ・色を揃え、必要に応じて周囲の書式を引き継ぎます。',
+    parts: [['TText', '文字の書式と省略表示を揃える部品。見出しの構造や全文への導線は親要素で用意します。']],
+  },
+  {
+    id: 'cards', title: 'カード', name: 'TCard', category: 'layout',
+    description: '関連する情報を、ひとまとまりに。',
+    usage: 'プロジェクトの概要やタスクの要約に。見出し・説明・操作・メディアを、必要な部分だけ組み合わせます。',
+    parts: [
+      ['TCard', '関連情報をまとめる外枠。'],
+      ['TCardHeader', '見出しと説明を配置する領域。'],
+      ['TCardTitle', '見出し階層に合わせて使うタイトル。'],
+      ['TCardDescription', 'タイトルを補う説明文。'],
+      ['TCardBody', '本文や情報を配置する領域。'],
+      ['TCardFooter', '補足や操作を置く領域。'],
+      ['TCardMedia', '画像や動画を配置する領域。'],
+      ['TCardActionArea', 'カードの領域をリンクにする部品。内側に別の操作要素は置きません。'],
+    ],
+  },
+  {
+    id: 'headers', title: 'ヘッダー', name: 'THeader', category: 'layout',
+    description: '画面の入口と、共通の操作を揃える。',
+    usage: '画面上部のブランド・ナビゲーション・操作に。左・中央・右の領域を組み合わせて配置します。',
+    parts: [
+      ['THeader', '背景・高さ・横スクロールを担うヘッダー。'],
+      ['THeaderSection', '左・中央・右の配置領域。'],
+      ['THeaderButton', 'ヘッダー内で処理や選択を行うボタン。'],
+      ['THeaderLink', 'ヘッダー内の移動先を示すリンク。'],
+      ['THeaderButtonGroup', '関連するボタンやリンクをまとめるグループ。'],
+    ],
+  },
+  {
+    id: 'sidebars', title: 'サイドバー', name: 'TSidebar', category: 'layout',
+    description: '移動する場所と、作業する場所を整える。',
+    usage: '説明ページの目次や、設定画面の補足情報に。本文と左右のサイドバーを組み合わせます。',
+    parts: [
+      ['TSidebarLayout', 'サイドバーと本文を並べる全体の配置。'],
+      ['TSidebar', '左または右に置く、開閉可能な補助領域。'],
+      ['TSidebarMain', '本文や作業内容を置く中央の領域。'],
+      ['TSidebarHeader', 'サイドバーの見出し領域。'],
+      ['TSidebarBody', '目次や補足情報を置く本文領域。'],
+      ['TSidebarFooter', '末尾の補足や操作を置く領域。'],
+    ],
+  },
+  {
+    id: 'icons', title: 'アイコン', name: 'TIcon', category: 'display',
+    description: 'ことばに添えて、意味を伝える。',
+    usage: '操作や情報の手がかりに。図柄だけに頼らず、併記する文字や親要素の操作名と組み合わせます。',
+    parts: [['TIcon', '共通のSVG原本を、サイズ・色を揃えて表示する装飾アイコン。']],
+  },
+  {
+    id: 'brand', title: 'ブランド', name: 'TBrand', displayName: 'TLogo / TBrand', category: 'display',
+    description: 'ロゴと名称を、いつも同じ佇まいに。',
+    usage: '製品のロゴや名称を表示する場所に。リンクの操作は親要素で用意し、原本の配色と余白を保ちます。',
+    parts: [
+      ['TLogo', '固定配色と余白を保つブランドロゴ。'],
+      ['TBrand', 'ロゴと製品名を横並びにするブランド表示。'],
+    ],
+  },
+];
+const projectOptions = [
+  { value: 'all', label: 'すべてのプロジェクト' },
+  { value: 'design', label: 'デザイン' },
+  { value: 'development', label: '開発' },
+  { value: 'personal', label: 'プライベート' },
+];
+const weekStartOptions = [
+  { value: 'sunday', label: '日曜日' },
+  { value: 'monday', label: '月曜日' },
+];
+---
+
+<div class="components-gallery" data-component-gallery>
+  <HomeSectionIntro {section}>
+    <Fragment slot="count">
+      <strong>{families.length}種類の見本を収録</strong> ·
+      <span role="status" aria-live="polite" data-component-count>{families.length}種類を表示</span>
+    </Fragment>
+  </HomeSectionIntro>
+  <div class="components-filters" data-component-filters hidden>
+    <TSelect id="component-category" name="component-category" label="分類" size="lg" options={categories} defaultValue="all" aria-controls="component-list" data-component-filter />
+  </div>
+  <div id="component-list" class="components-grid">
+    {families.map(family => (
+      <TCard as="article" size="sm" class="component-entry" id={family.id} data-component-category={family.category}
+        aria-labelledby={`${family.id}-title`}>
+        <TCardBody class={`component-preview component-preview--${family.id}`} role="group" aria-label={`${family.title}の見本`}>
+          {family.id === 'buttons' && <div class="component-button-demo">
+            <div class="component-demo-actions"><TButton size="sm" tone="neutral-900" weight="normal" leadingIcon="plus" data-demo-add aria-describedby="button-demo-feedback">追加する</TButton><TButton size="sm" tone="neutral-0" weight="normal" data-demo-reset>戻す</TButton></div>
+            <p id="button-demo-feedback" class="component-demo-feedback" role="status" aria-live="polite" data-demo-feedback>操作を試せます</p>
+          </div>}
+          {family.id === 'links' && <div class="component-link-demo"><TLink href="#next-steps">使い方を見る</TLink><TLinkButton href="/colors/" size="sm" tone="neutral-0" weight="normal">カラーを見る</TLinkButton></div>}
+          {family.id === 'selects' && <TSelect id="project-demo" name="project-demo" label="プロジェクト" size="lg" options={projectOptions} defaultValue="all" />}
+          {family.id === 'checkboxes' && <TCheckbox label="カレンダーを表示" defaultChecked />}
+          {family.id === 'radios' && <TRadioGroup name="week-start-demo" label="週の開始曜日" options={weekStartOptions} defaultValue="monday" orientation="horizontal" />}
+          {family.id === 'switches' && <TSwitch label="通知を受け取る" defaultChecked />}
+          {family.id === 'sliders' && <TSlider label="表示倍率" min={50} max={200} step={10} defaultValue={120}
+            unit="%" validationMin={80} validationMax={150} />}
+          {family.id === 'text' && <div class="component-text-demo"><TText size="lg" weight="bold">伝わる、文字のかたち。</TText><TText as="p">毎日の情報を、読みやすく。</TText><TText as="p" size="sm" tone="muted">補足することばにも、同じルールを。</TText></div>}
+          {family.id === 'cards' && <TCard class="component-project-card" size="sm">
+            <TCardHeader><TCardTitle as="h4">新しいプロジェクト</TCardTitle><TCardDescription>アイデアを、次の一歩へ。</TCardDescription></TCardHeader>
+            <TCardBody><div class="component-project-tags"><span>デザイン</span><span>チーム</span></div></TCardBody>
+          </TCard>}
+          {family.id === 'headers' && <div class="component-header-demo">
+            <THeader scrollLabel="ヘッダーの見本"><THeaderSection position="left"><TText size="sm" weight="semibold">プロジェクト</TText></THeaderSection><THeaderSection position="right"><THeaderButtonGroup aria-label="見本の表示切り替え"><THeaderButton selected data-demo-view="list">一覧</THeaderButton><THeaderButton selected={false} data-demo-view="settings">設定</THeaderButton></THeaderButtonGroup></THeaderSection></THeader>
+            <p class="component-demo-feedback" role="status" aria-live="polite" data-header-feedback>一覧を表示しています</p>
+          </div>}
+          {family.id === 'sidebars' && <TSidebarLayout gap={12} class="component-sidebar-demo">
+            <TSidebar side="left" width={116} aria-label="サイドバーの見本">
+              <TSidebarHeader><TText size="sm" weight="semibold">目次</TText></TSidebarHeader>
+              <TSidebarBody>
+                <nav class="component-demo-toc" aria-label="見本の目次">
+                  <TLink href="#cards" size="sm">カード</TLink>
+                  <TLink href="#headers" size="sm">ヘッダー</TLink>
+                </nav>
+              </TSidebarBody>
+              <TSidebarFooter><TText size="sm" tone="muted">共通の部品</TText></TSidebarFooter>
+            </TSidebar>
+            <TSidebarMain><TText as="p" size="sm" weight="semibold">本文の領域</TText><TText as="p" size="sm" tone="muted">情報や作業内容を、ここに。</TText></TSidebarMain>
+          </TSidebarLayout>}
+          {family.id === 'icons' && <div class="component-icon-demo">{[['calendar', 'カレンダー'], ['task', 'タスク'], ['bell', '通知'], ['check', '完了']].map(([name, label]) => <span><TIcon name={name as 'calendar' | 'task' | 'bell' | 'check'} size={32} /><TText size="sm" tone="muted">{label}</TText></span>)}</div>}
+          {family.id === 'brand' && <div class="component-brand-demo"><TLogo /><TBrand /></div>}
+        </TCardBody>
+        <TCardHeader>
+          <div class="component-entry-heading">
+            <TCardTitle id={`${family.id}-title`}>{family.title}</TCardTitle>
+            <code>{family.displayName ?? family.name}</code>
+          </div>
+          <TCardDescription>{family.description}</TCardDescription>
+        </TCardHeader>
+        <TCardBody>
+          <details class="component-details">
+            <summary><TText inherit tone="inherit">使いどころを見る</TText><span class="component-details-icon" aria-hidden="true"><TIcon name="plus" size={16} /></span></summary>
+            <div class="component-details-content">
+              <TText as="p">{family.usage}</TText>
+              <dl class="component-parts">
+                {family.parts.map(([name, description]) => <div><dt><TLink href={ruleUrl(family.id === 'cards' ? 'TCard' : name)} target="_blank" rel="noopener noreferrer" size="sm"><code>{name}</code></TLink></dt><dd><TText inherit tone="inherit">{description}</TText></dd></div>)}
+              </dl>
+              {family.id === 'cards' && <TText as="p" size="sm" tone="muted">各構成パーツの使い方は、共通のカード利用ルールにまとめています。</TText>}
+              {family.id === 'brand' && <TText as="p" size="sm" tone="muted">TLogo・TBrandはブランド固有の資産で、MITライセンスの対象外です。</TText>}
+              <div class="component-reference-links"><TLink href={ruleUrl(family.name)} target="_blank" rel="noopener noreferrer" size="sm">使用ルールを読む</TLink>{family.parts.filter(([name]) => family.id !== 'cards' || name === 'TCard').map(([name]) => <TLink href={storyUrl(name)} target="_blank" rel="noopener noreferrer" size="sm">{name}の見本</TLink>)}</div>
+            </div>
+          </details>
+        </TCardBody>
+        <TCardFooter class="component-story-links">
+          <TLink href={componentDocUrl(family.name as ComponentDocName)} size="sm" aria-label={`${family.title}の作例とコード`}>作例とコード</TLink>
+          <TLink href={storyUrl(family.name)} target="_blank" rel="noopener noreferrer" size="sm" aria-label={`${family.title}をStorybookで試す`}>Storybookで試す</TLink>
+        </TCardFooter>
+      </TCard>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { initializeComponentGallery } from '../scripts/components-page';
+  initializeComponentGallery(document);
+</script>
