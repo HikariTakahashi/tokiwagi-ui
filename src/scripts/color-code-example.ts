@@ -3,28 +3,7 @@ import { css } from '@codemirror/lang-css';
 import { colorExampleCss, colorExampleDocument, type ColorExample, type ColorExampleVariant, type SemanticColor } from '../lib/color-code-example';
 import { initializeColorExamples } from '../lib/color-example-initialization';
 
-async function writeClipboard(value: string) {
-  try {
-    await navigator.clipboard.writeText(value);
-    return true;
-  } catch {
-    const previousFocus = document.activeElement;
-    const field = document.createElement('textarea');
-    field.value = value;
-    field.style.position = 'fixed';
-    field.style.insetInlineStart = '-10000px';
-    document.body.append(field);
-    field.select();
-    try {
-      return document.execCommand('copy');
-    } catch {
-      return false;
-    } finally {
-      field.remove();
-      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
-    }
-  }
-}
+import { writeClipboard } from '../lib/clipboard';
 
 function setupColorExample(panel: HTMLElement) {
   const variants = JSON.parse(panel.dataset.variants!) as ColorExampleVariant[];
