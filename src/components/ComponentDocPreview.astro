@@ -1,0 +1,18 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import * as components from 'tokiwagi-ui/astro';
+import type { DocNode } from '../lib/component-doc-examples';
+import ComponentDocPreview from './ComponentDocPreview.astro';
+
+interface Props {
+  node: DocNode;
+}
+
+const { node } = Astro.props;
+const Component = components[node.tag] as AstroComponentFactory;
+---
+<Component {...node.props}>
+  {typeof node.children === 'string'
+    ? node.children
+    : node.children?.map(child => <ComponentDocPreview node={child} />)}
+</Component>
