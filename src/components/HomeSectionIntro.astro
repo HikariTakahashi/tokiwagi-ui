@@ -1,0 +1,53 @@
+---
+import { TLinkButton, TText } from 'tokiwagi-ui/astro';
+
+interface Props {
+  section: {
+    headingId: string;
+    label: string;
+    labelId?: string;
+    title: string;
+    description: string;
+    href: string;
+    linkLabel: string;
+  };
+}
+
+const { section } = Astro.props;
+---
+<header class="home-section-intro">
+  <div class="home-section-copy">
+    <p class="home-section-label" id={section.labelId}><TText inherit tone="inherit">{section.label}</TText></p>
+    <h2 id={section.headingId}><TText inherit tone="inherit">{section.title}</TText></h2>
+    <p class="home-section-description"><TText inherit tone="inherit">{section.description}</TText></p>
+  </div>
+  <div class="home-section-meta">
+    <p class="home-section-count"><slot name="count" /></p>
+    <TLinkButton class="home-section-action" href={section.href} size="sm" tone="neutral-900" weight="normal" trailingIcon="chevron-right">
+      <TText inherit tone="inherit">{section.linkLabel}</TText>
+    </TLinkButton>
+  </div>
+</header>
+
+<style>
+  .home-section-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px 32px;
+    margin-block-end: 42px;
+  }
+  p { margin: 0; }
+  .home-section-label { color: var(--tkw-color-neutral-600); font-size: 11px; font-weight: 700; letter-spacing: .15em; }
+  h2 { margin: 7px 0 10px; font-size: clamp(28px, 5.2vw, 44px); font-weight: 680; line-height: 1.25; letter-spacing: -.055em; }
+  .home-section-description { max-inline-size: 37ch; color: var(--tkw-color-neutral-800); font-size: 14px; line-height: 1.85; }
+  .home-section-meta { display: grid; justify-items: end; gap: 10px; }
+  .home-section-count { color: var(--tkw-color-neutral-600); font-size: 13px; line-height: 1.6; }
+  .home-section-count > :global(strong) { color: var(--tkw-color-neutral-900); font-weight: 650; }
+  .home-section-action { min-block-size: 44px; }
+
+  @media (max-width: 600px) {
+    .home-section-intro { grid-template-columns: minmax(0, 1fr); margin-block-end: 28px; }
+    .home-section-meta { justify-items: start; }
+  }
+</style>
