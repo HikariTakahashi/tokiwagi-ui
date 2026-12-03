@@ -6,7 +6,7 @@ export function initializeSectionNavigation(document: Document, window: Window) 
 
   const update = () => {
     // 画面上から1/3の位置にあるセクションを現在地とする。
-    // Heroや末尾のセクションも調べ、対象外では両方のactiveを解除する。
+    // Heroや末尾のセクションも調べ、リンクのないセクションでは現在地を解除する。
     const position = window.innerHeight / 3;
     const current = sections.find(section => {
       const bounds = section.getBoundingClientRect();
