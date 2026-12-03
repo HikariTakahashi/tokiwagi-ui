@@ -2,6 +2,8 @@ import { createApp, h, type Component, type VNodeChild } from 'vue';
 import * as components from 'tokiwagi-ui/vue';
 import type { LiveDocNode } from '../lib/component-doc-live-code';
 
+let nextVuePreviewId = 0;
+
 function preview(node: LiveDocNode): VNodeChild {
   const Component = components[node.tag] as Component;
   return h(Component, node.props, { default: () => node.children.map(child => typeof child === 'string' ? child : preview(child)) });
@@ -10,6 +12,7 @@ function preview(node: LiveDocNode): VNodeChild {
 export function mountVueDocPreview(container: HTMLElement, node: LiveDocNode) {
   let error: unknown;
   const app = createApp({ render: () => preview(node) });
+  app.config.idPrefix = 'tkw-doc-vue-' + ++nextVuePreviewId;
   app.config.errorHandler = cause => { error = cause; };
   app.mount(container);
   if (error) {
