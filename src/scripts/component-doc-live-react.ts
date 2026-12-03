@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client';
 import * as components from 'tokiwagi-ui/react';
 import type { LiveDocNode } from '../lib/component-doc-live-code';
 
+let nextReactPreviewId = 0;
+
 function preview(node: LiveDocNode, key = 0): ReactNode {
   const children = node.children.map((child, index) => typeof child === 'string' ? child : preview(child, index));
   const Component = components[node.tag] as ComponentType<Record<string, unknown>>;
@@ -12,7 +14,10 @@ function preview(node: LiveDocNode, key = 0): ReactNode {
 
 export function mountReactDocPreview(container: HTMLElement, node: LiveDocNode) {
   let error: unknown;
-  const root = createRoot(container, { onUncaughtError: cause => { error = cause; } });
+  const root = createRoot(container, {
+    identifierPrefix: 'tkw-doc-react-' + ++nextReactPreviewId,
+    onUncaughtError: cause => { error = cause; },
+  });
   try {
     flushSync(() => root.render(preview(node)));
     if (error) throw error;
