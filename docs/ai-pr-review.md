@@ -18,6 +18,12 @@ Codexは公式ボットの完了記録、CopilotはGitHubの提出済みレビ�
 
 ステータスは同じ先端SHAを指すPR間で共有される。mainへのマージは `Merge AI Reviewed PR` をmainで手動実行し、PR番号と先端の完全なSHAを指定する。ジョブはそのPR自身のレビューとベース・先端を再確認し、GitHub Appから先端SHAを指定して通常マージする。GitHubは既存の必須チェックも照合する。
 
+## Actions ポリシーと手動復元
+
+公開リポジトリの既定ポリシーが `pull_request_target` を拒否する場合、Settings の Actions → Policies で `.github/workflows/request-copilot-review.yml` を対象にしたイベントポリシーを作成し、`pull_request_target` を許可する。レビュー依頼と完了確認では、ベース側のスクリプトを実行し、PRの変更は差分として読む。[GitHub のポリシー設定手順](https://docs.github.com/ja/actions/how-tos/administer/control-workflow-execution)
+
+レビュー完了後も先端の必須ステータスが未登録の場合は、Actions の `Restore AI Review Status` を `main` で手動実行し、`pr_number` と現在の完全な `head_sha` を指定する。ジョブは対象PRがmain向けでオープンかつ下書きでないこと、先端SHAが一致すること、必要なレビューが完了していることを確認する。実行概要と対象SHAの `tkw-ai-review-complete` で結果を確認する。
+
 ## Copilotの利用上限
 
 対象PRにCopilot公式ボットの `insufficient remaining quota` 通知がある場合、当月中はレビューの再依頼を省略する。通常の完了確認・定期復元・マージ時の確認もCopilotを「利用上限のため省略」と扱い、Codexの完了を引き続き必須とする。通知はレビュー完了として数えず、一般的なサービス障害・権限エラー・利用者が転載した通知では省略しない。初回依頼の後に利用枠不足が通知された場合も、完了確認の待機中に省略へ切り替わる。

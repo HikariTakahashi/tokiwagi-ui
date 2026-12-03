@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mergeReviewedPull, needsCopilotForPull, restoreOpenPRs, restoreReviewStatus, reviewCompletion } from './ai-review-completion';
+import { mergeReviewedPull, needsCopilotForPull, restoreOpenPRs, restoreRequestedReviewStatus, restoreReviewStatus, reviewCompletion } from './ai-review-completion';
 
 const commit = 'a'.repeat(40);
 const nextCommit = 'b'.repeat(40);
@@ -234,6 +234,31 @@ test.each(['base', 'head'] as const)('確認中に %s が変わった場合は�
   };
   expect(await restoreReviewStatus(fixture, '129', changePull)).toBeUndefined();
   expect(fixture.status).not.toHaveBeenCalled();
+});
+
+// PR番号が不正、またはSHAが省略されている場合は、対象PRを取得せずに入力を拒否する。
+test('手動復元はPR番号と完全な先端SHAを要求する', async () => {
+  const fixture = recoveryFixture();
+  const get = mock(fixture.get);
+  const api = { get, status: fixture.status };
+  await expect(restoreRequestedReviewStatus(api, '0', nextCommit)).rejects.toThrow('完全な先端SHAを指定');
+  await expect(restoreRequestedReviewStatus(api, '129', nextCommit.slice(0, 7))).rejects.toThrow('完全な先端SHAを指定');
+  expect(get).not.toHaveBeenCalled();
+  expect(fixture.status).not.toHaveBeenCalled();
+});
+
+// 指定したSHAと現在の先端を照合し、同じPRで必要なレビューが完了した場合だけ成功を登録する。
+test('手動復元は対象PRの現在の先端にだけ成功を登録する', async () => {
+  const fixture = recoveryFixture();
+  const needsCopilot = () => true;
+  await expect(restoreRequestedReviewStatus(fixture, '129', commit, needsCopilot)).rejects.toThrow('レビュー完了を確認できません');
+  await expect(restoreRequestedReviewStatus(fixture, '129', nextCommit, needsCopilot)).rejects.toThrow('レビュー完了を確認できません');
+  expect(fixture.status).not.toHaveBeenCalled();
+
+  fixture.reviews = [copilotReview];
+  expect((await restoreRequestedReviewStatus(fixture, '129', nextCommit, needsCopilot)).head).toBe(nextCommit);
+  await expect(restoreRequestedReviewStatus(fixture, '130', nextCommit, needsCopilot)).rejects.toThrow('レビュー完了を確認できません');
+  expect(fixture.status.mock.calls).toEqual([[nextCommit, 'success', 'CodexとCopilotのレビュー完了']]);
 });
 
 // 2件のPRが同じHEADと成功ステータスを共有しても、マージAPIを呼ぶのはそのPRでレビュー済みの場合だけ。

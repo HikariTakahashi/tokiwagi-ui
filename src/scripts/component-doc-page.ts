@@ -1,4 +1,6 @@
 import { writeClipboard } from '../lib/clipboard';
+import type { DocFramework } from '../lib/component-doc-examples';
+import type { createComponentDocLiveEditor } from './component-doc-live-editor';
 
 const frameworkKey = 'tokiwagi-ui:component-doc-framework';
 
@@ -11,6 +13,7 @@ export function initializeComponentDocPage(document: Document) {
   const snippets = [...page.querySelectorAll<HTMLElement>('[data-doc-snippet]')];
   const copyButtons = [...page.querySelectorAll<HTMLButtonElement>('[data-doc-copy]')];
   const copyMessages = page.querySelectorAll('[data-doc-copy-feedback]');
+  const sections = [...page.querySelectorAll<HTMLElement>('[data-doc-example]')];
   const sidebar = document.querySelector('.component-doc-sidebar');
   const activeLink = sidebar?.querySelector('a[aria-current="page"]');
   if (sidebar && activeLink) {
@@ -19,14 +22,18 @@ export function initializeComponentDocPage(document: Document) {
   }
 
   let revision = 0;
+  let framework: DocFramework = 'astro';
+  let editors: ReturnType<typeof createComponentDocLiveEditor>[] = [];
 
   function selectFramework(value: string) {
     if (!choices.some(choice => choice.dataset.docFramework === value)) return;
+    framework = value as DocFramework;
     revision++;
     for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.docFramework === value));
     for (const snippet of snippets) snippet.hidden = snippet.dataset.docSnippet !== value;
     for (const button of copyButtons) button.textContent = 'コピー';
     for (const feedback of copyMessages) feedback.textContent = '';
+    for (const editor of editors) void editor.setFramework(framework);
   }
 
   try {
@@ -35,6 +42,18 @@ export function initializeComponentDocPage(document: Document) {
     // 保存領域が無効でもページ内の切り替えは使える。
   }
   frameworkGroup.hidden = false;
+
+  void import('./component-doc-live-editor').then(module => {
+    editors = sections.map(section => {
+      const key = 'tokiwagi-ui:doc-drafts:' + page.dataset.componentDoc + ':' + section.dataset.docExample;
+      return module.createComponentDocLiveEditor(section, framework, key);
+    });
+  }).catch(() => {
+    for (const message of page.querySelectorAll<HTMLElement>('[data-doc-edit-message]')) {
+      message.textContent = 'コードエディターを読み込めませんでした。ページを再読み込みしてください。';
+      message.hidden = false;
+    }
+  });
 
   for (const choice of choices) {
     choice.addEventListener('click', () => {
@@ -47,7 +66,8 @@ export function initializeComponentDocPage(document: Document) {
   for (const button of copyButtons) {
     const panel = button.closest<HTMLElement>('[data-doc-code]')!;
     const feedback = panel.querySelector('[data-doc-copy-feedback]')!;
-    const currentSource = () => panel.querySelector('[data-doc-snippet]:not([hidden]) pre code')?.textContent;
+    const currentSource = () => panel.dataset.docCurrentSource
+      ?? panel.querySelector('[data-doc-snippet]:not([hidden]) pre code')?.textContent;
     let attempt = 0;
     button.hidden = false;
     button.addEventListener('click', async () => {
