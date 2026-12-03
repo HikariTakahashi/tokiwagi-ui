@@ -150,8 +150,8 @@
 .component-doc-code-toolbar button { padding: 3px 8px; border: 1px solid var(--tkw-color-neutral-200); border-radius: 5px; font-size: .75rem; }
 .component-doc-code-toolbar button:hover { background: var(--tkw-color-neutral-100); }
 .component-doc-code pre { margin: 0; border-radius: 0 0 9px 9px; overflow-x: auto; white-space: pre; }
-.component-doc-code pre { font: .8125rem/1.65 var(--tkw-font-family-mono); }
-.component-doc-code pre { padding: 12px 13px 14px; }
+.component-doc-code pre, .component-doc-code .cm-editor .cm-scroller { font: .8125rem/1.65 var(--tkw-font-family-mono); }
+.component-doc-code pre, .component-doc-code .cm-editor .cm-content { padding: 12px 13px 14px; }
 
 .component-doc-accessibility { scroll-margin-block-start: 60px; }
 .component-doc-readme { max-inline-size: 68ch; font-size: .9375rem; line-height: 1.85; overflow-wrap: anywhere; }
@@ -181,4 +181,9 @@
 }
 
 .component-doc-code-actions { display: flex; flex: 0 1 auto; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
-.component-doc-code pre:focus-visible { outline: 2px solid var(--tkw-color-primary-blue-on-subtle); outline-offset: -2px; }
+.component-doc-code-toolbar button:disabled { cursor: default; color: var(--tkw-color-neutral-600); }
+.component-doc-code[data-doc-editing] [data-doc-snippet] { display: none; }
+.component-doc-code .cm-editor .cm-line { padding: 0; }
+.component-doc-code pre:focus-visible,
+.component-doc-code .cm-editor.cm-focused { outline: 2px solid var(--tkw-color-primary-blue-on-subtle); outline-offset: -2px; }
+.component-doc-edit-message { margin: 0; padding: 8px 12px; color: var(--tkw-color-semantic-error-on-subtle); font-size: .8125rem; }
