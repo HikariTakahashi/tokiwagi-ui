@@ -3,7 +3,7 @@ import type { DocFramework } from '../lib/component-doc-examples';
 import type { LiveDocNode } from '../lib/component-doc-live-code';
 
 type Unmount = () => void;
-type Mount = (container: HTMLElement, node: LiveDocNode) => Unmount;
+type Mount = (container: HTMLElement, node: LiveDocNode) => Unmount | Promise<Unmount>;
 type Sample = { label?: string; state?: string };
 type SampleGroup = { title?: string; samples: Sample[] };
 
@@ -17,13 +17,8 @@ function previewLayout(original: HTMLElement): SampleGroup[] {
   }));
 }
 
-async function mountFor(framework: DocFramework, nodes: LiveDocNode[], panel: HTMLElement): Promise<Mount> {
-  const buttonTemplate = panel.ownerDocument.querySelector<HTMLTemplateElement>('template[data-doc-astro-button]');
-  if (framework === 'astro' && buttonTemplate && nodes.every(node => node.tag === 'TButton'
-    && node.children.every(child => typeof child === 'string'))) {
-    const { mountAstroDocButton } = await import('./component-doc-live-astro-button');
-    return (container, node) => mountAstroDocButton(container, node, buttonTemplate);
-  }
+async function mountFor(framework: DocFramework): Promise<Mount> {
+  if (framework === 'astro') return (await import('./component-doc-live-astro')).mountAstroDocPreview;
   if (framework === 'vue') return (await import('./component-doc-live-vue')).mountVueDocPreview;
   return (await import('./component-doc-live-react')).mountReactDocPreview;
 }
@@ -42,7 +37,7 @@ function sectionGroups(layout: SampleGroup[], nodes: LiveDocNode[], labelProp?: 
 }
 
 export async function prepareDocPreview(panel: HTMLElement, original: HTMLElement, nodes: LiveDocNode[], framework: DocFramework) {
-  const mount = await mountFor(framework, nodes, panel);
+  const mount = await mountFor(framework);
   const doc = panel.ownerDocument;
   const fragment = doc.createDocumentFragment();
   const unmounts: Unmount[] = [];
@@ -71,7 +66,7 @@ export async function prepareDocPreview(panel: HTMLElement, original: HTMLElemen
         const sample = samples[index];
         if (sample?.state) body.dataset.demoState = sample.state;
         try {
-          unmounts.push(mount(body, node));
+          unmounts.push(await mount(body, node));
         } catch (error) {
           throw new LiveCodeError(error instanceof Error ? error.message : 'プレビューの設定を確認してください。', node.offset);
         }

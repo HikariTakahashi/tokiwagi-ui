@@ -15,7 +15,7 @@ import 'tokiwagi-ui/sidebar.css';
 import 'tokiwagi-ui/slider.css';
 import 'tokiwagi-ui/switch.css';
 import 'tokiwagi-ui/text.css';
-import { TBrand, TButton, THeader, THeaderLink, THeaderSection, TLink } from 'tokiwagi-ui/astro';
+import { TBrand, THeader, THeaderLink, THeaderSection, TLink } from 'tokiwagi-ui/astro';
 import ComponentDocNavigation from '../../components/ComponentDocNavigation.astro';
 import ComponentDocPreview from '../../components/ComponentDocPreview.astro';
 import { docCodeLanguages, docCodeTheme } from '../../lib/component-doc-code';
@@ -101,7 +101,6 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
           </div>
         </header>
 
-        {name === 'TButton' && <template data-doc-astro-button><TButton leadingIcon="plus" trailingIcon="plus" /></template>}
         {sections.map(({ heading, example }) => {
           const samples = example.groups.flatMap(group => group.samples);
           const labelProp = Object.keys(samples[0]!.node.props).find(key =>

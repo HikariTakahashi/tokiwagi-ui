@@ -1,0 +1,17 @@
+import { createRenderer } from '@astrojs/runtime/render';
+import ComponentDocPreview from '../components/ComponentDocPreview.astro';
+import { initializeMixedCheckboxes, registerAstroCheckboxReset } from '../lib/astro-checkbox-dom';
+import { registerAstroSlider } from '../lib/astro-slider-dom';
+import type { LiveDocNode } from '../lib/component-doc-live-code';
+
+const renderer = createRenderer();
+
+export async function mountAstroDocPreview(container: HTMLElement, node: LiveDocNode) {
+  const template = container.ownerDocument.createElement('template');
+  template.innerHTML = await renderer.renderToString(ComponentDocPreview, { props: { node }, partial: true });
+  initializeMixedCheckboxes(template.content);
+  registerAstroCheckboxReset(container.ownerDocument);
+  if (template.content.querySelector('tkw-slider')) registerAstroSlider();
+  container.append(template.content);
+  return () => container.replaceChildren();
+}
