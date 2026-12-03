@@ -102,8 +102,11 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
         </header>
 
         {sections.map(({ heading, example }) => {
+          const samples = example.groups.flatMap(group => group.samples);
+          const labelProp = Object.keys(samples[0]!.node.props).find(key =>
+            samples.every(sample => String(sample.node.props[key]) === sample.label));
           return (
-            <section class="component-doc-section" aria-labelledby={heading}>
+            <section class="component-doc-section" aria-labelledby={heading} data-doc-example={heading} data-doc-css={css} data-doc-label-prop={labelProp}>
               <h2 id={heading}>{example.title}</h2>
               <div class="component-doc-preview" role="group" aria-label={example.title + 'のプレビュー'} data-doc-preview>
                 <div data-doc-preview-original>
@@ -123,12 +126,14 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
                     </div>
                   ))}
                 </div>
+                <div data-doc-preview-live hidden></div>
                 {name === 'TButton' && <p class="component-doc-feedback" role="status" data-demo-feedback></p>}
               </div>
               <div class="component-doc-code" data-doc-code>
                 <div class="component-doc-code-toolbar">
                   <span>コード例</span>
                   <div class="component-doc-code-actions">
+                    <button type="button" data-doc-reset aria-label={example.title + 'の初期コードに戻す'} hidden>初期コードに戻す</button>
                     <button type="button" data-doc-copy aria-label={example.title + 'のコード例をコピー'} hidden>コピー</button>
                   </div>
                 </div>
@@ -144,6 +149,8 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
                     />
                   </div>
                 ))}
+                <div data-doc-editor-host aria-label={example.title + 'のコードエディター'} hidden></div>
+                <p id={heading + '-edit-message'} class="component-doc-edit-message" data-doc-edit-message role="status" hidden></p>
                 <span class="component-doc-visually-hidden" role="status" data-doc-copy-feedback></span>
               </div>
             </section>
