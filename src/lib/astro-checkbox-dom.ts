@@ -1,3 +1,5 @@
+const documentsWithCheckboxReset = new WeakSet<Document>();
+
 export function initializeMixedCheckboxes(root: ParentNode) {
   for (const input of root.querySelectorAll<HTMLInputElement>('input[data-tkw-checkbox-initial-mixed][data-tkw-checkbox-mixed]')) {
     input.indeterminate = true;
@@ -19,5 +21,7 @@ function restoreMixedCheckboxes(event: Event) {
 }
 
 export function registerAstroCheckboxReset(document: Document) {
+  if (documentsWithCheckboxReset.has(document)) return;
   document.addEventListener('reset', restoreMixedCheckboxes);
+  documentsWithCheckboxReset.add(document);
 }

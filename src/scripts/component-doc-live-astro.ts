@@ -9,8 +9,10 @@ const renderer = createRenderer();
 export async function mountAstroDocPreview(container: HTMLElement, node: LiveDocNode) {
   const template = container.ownerDocument.createElement('template');
   template.innerHTML = await renderer.renderToString(ComponentDocPreview, { props: { node }, partial: true });
-  initializeMixedCheckboxes(template.content);
-  registerAstroCheckboxReset(container.ownerDocument);
+  if (template.content.querySelector('input[data-tkw-checkbox-initial-mixed]')) {
+    initializeMixedCheckboxes(template.content);
+    registerAstroCheckboxReset(container.ownerDocument);
+  }
   if (template.content.querySelector('tkw-slider')) registerAstroSlider();
   container.append(template.content);
   return () => container.replaceChildren();
