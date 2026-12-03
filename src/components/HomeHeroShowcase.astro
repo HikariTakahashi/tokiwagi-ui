@@ -1,0 +1,291 @@
+---
+import 'tokiwagi-ui/button.css';
+import 'tokiwagi-ui/card.css';
+import 'tokiwagi-ui/checkbox.css';
+import 'tokiwagi-ui/radio.css';
+import 'tokiwagi-ui/select.css';
+import 'tokiwagi-ui/slider.css';
+import 'tokiwagi-ui/switch.css';
+import {
+  TButton, TCard, TCardDescription, TCardHeader, TCardTitle, TCheckbox,
+  TIcon, TRadioGroup, TSelect, TSlider, TSwitch,
+} from 'tokiwagi-ui/astro';
+import { colors, tokenName } from '../lib/palette';
+
+const [initialTone] = colors[0];
+const projects = [{ value: 'design', label: 'デザイン' }, { value: 'development', label: '開発' }];
+const periods = [{ value: 'week', label: '週' }, { value: 'month', label: '月' }];
+---
+
+<section class="hero-showcase" aria-label="コンポーネントの見本" data-home-hero-showcase style={{
+  '--home-hero-accent': `var(${tokenName(initialTone)})`,
+  '--home-hero-subtle': `var(${tokenName(initialTone, '-subtle')})`,
+  '--home-hero-ink': `var(${tokenName(initialTone, '-on-subtle')})`,
+}}>
+  <div class="hero-mosaic" data-hero-mosaic>
+    <div class="hero-lane">
+      <TCard class="hero-card-sample" as="article" size="sm" aria-labelledby="hero-review-title">
+        <TCardHeader class="hero-card-header">
+          <code class="hero-sample-name">TCard</code>
+          <TCardTitle class="hero-card-title" id="hero-review-title" as="h2">来週のレビュー</TCardTitle>
+          <TCardDescription class="hero-card-description">デザイン</TCardDescription>
+        </TCardHeader>
+      </TCard>
+      <div class="hero-sample hero-switch-sample">
+        <code class="hero-sample-name">TSwitch</code>
+        <TSwitch label="通知" tone={initialTone} defaultChecked />
+      </div>
+      <div class="hero-sample hero-slider-sample">
+        <code class="hero-sample-name">TSlider</code>
+        <TSlider label="表示倍率" tone={initialTone} min={50} max={150} step={10} defaultValue={100} unit="%" />
+      </div>
+      <div class="hero-sample hero-icon-sample">
+        <code class="hero-sample-name">TIcon</code>
+        <span class="hero-icon" role="img" aria-label="カレンダー"><TIcon name="calendar" size={20} /></span>
+      </div>
+    </div>
+
+    <div class="hero-lane">
+      <div class="hero-sample hero-button-sample">
+        <code class="hero-sample-name">TButton</code>
+        <TButton class="hero-save" type="button" tone={initialTone} size="sm" weight="semibold">保存</TButton>
+        <p class="hero-feedback" role="status" data-hero-feedback></p>
+      </div>
+      <div class="hero-sample hero-select-sample">
+        <code class="hero-sample-name">TSelect</code>
+        <TSelect label="プロジェクト" tone={initialTone} options={projects} defaultValue="design" />
+      </div>
+      <div class="hero-sample hero-checkbox-sample">
+        <code class="hero-sample-name">TCheckbox</code>
+        <TCheckbox label="優先タスク" tone={initialTone} defaultChecked />
+      </div>
+      <div class="hero-sample hero-radio-sample">
+        <code class="hero-sample-name">TRadioGroup</code>
+        <TRadioGroup name="hero-period" label="表示期間" tone={initialTone}
+          options={periods} defaultValue="week" orientation="horizontal" />
+      </div>
+    </div>
+  </div>
+  <div class="hero-palette" role="group" aria-label="プライマリーカラー" data-hero-palette hidden>
+    {colors.map(([tone, label]) => (
+      <button class="hero-swatch" type="button" value={tone} aria-label={label}
+        aria-pressed={tone === initialTone ? 'true' : 'false'} data-hero-swatch>
+        <span class="hero-swatch-color" style={{ background: `var(${tokenName(tone)})` }}></span>
+      </button>
+    ))}
+    <button class="hero-playback" type="button" aria-label="配色の自動切り替えを再開" data-hero-playback>
+      <span class="hero-playback-icon" aria-hidden="true"></span>
+    </button>
+  </div>
+</section>
+
+<script>
+  import { tokenName } from '../lib/palette';
+
+  const rotationInterval = 4_000;
+
+  function initializeShowcase(showcase: HTMLElement) {
+    const palette = showcase.querySelector<HTMLElement>('[data-hero-palette]');
+    const mosaic = showcase.querySelector<HTMLElement>('[data-hero-mosaic]');
+    const playback = palette?.querySelector<HTMLButtonElement>('[data-hero-playback]');
+    const swatches = Array.from(palette?.querySelectorAll<HTMLButtonElement>('[data-hero-swatch]') ?? []);
+    if (!palette || !mosaic || !playback || swatches.length === 0) return;
+
+    const controls = mosaic.querySelectorAll<HTMLElement>('[data-tone]');
+    const feedback = mosaic.querySelector<HTMLElement>('[data-hero-feedback]');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeIndex = 0;
+    let automatic = !motion.matches;
+    let timer: number | undefined;
+
+    function selectTone(index: number) {
+      const swatch = swatches[index];
+      if (!swatch) return;
+
+      activeIndex = index;
+      const tone = swatch.value;
+      for (const option of swatches) option.setAttribute('aria-pressed', String(option === swatch));
+      for (const control of controls) control.dataset.tone = tone;
+      showcase.style.setProperty('--home-hero-accent', `var(${tokenName(tone)})`);
+      showcase.style.setProperty('--home-hero-subtle', `var(${tokenName(tone, '-subtle')})`);
+      showcase.style.setProperty('--home-hero-ink', `var(${tokenName(tone, '-on-subtle')})`);
+    }
+
+    function syncTimer() {
+      window.clearInterval(timer);
+      if (automatic && !document.hidden) {
+        timer = window.setInterval(() => selectTone((activeIndex + 1) % swatches.length), rotationInterval);
+      }
+    }
+
+    const setAutomatic = (enabled: boolean) => {
+      automatic = enabled;
+      playback.toggleAttribute('data-playing', enabled);
+      playback.setAttribute('aria-label', enabled ? '配色の自動切り替えを停止' : '配色の自動切り替えを再開');
+      syncTimer();
+    };
+
+    swatches.forEach((swatch, index) => {
+      swatch.addEventListener('click', () => {
+        setAutomatic(false);
+        selectTone(index);
+      });
+    });
+    playback.addEventListener('click', () => setAutomatic(!automatic));
+    document.addEventListener('visibilitychange', syncTimer);
+    motion.addEventListener('change', event => {
+      if (event.matches) setAutomatic(false);
+    });
+
+    if (feedback) {
+      mosaic.querySelector('.hero-save')?.addEventListener('click', () => {
+        feedback.textContent = '保存しました';
+      });
+      mosaic.addEventListener('change', () => { feedback.textContent = ''; });
+    }
+    setAutomatic(automatic);
+    palette.hidden = false;
+  }
+
+  const showcase = document.querySelector<HTMLElement>('[data-home-hero-showcase]');
+  if (showcase) initializeShowcase(showcase);
+</script>
+
+<style>
+  .hero-showcase {
+    min-inline-size: 0;
+    inline-size: min(100%, 570px);
+    margin-inline: auto;
+  }
+  .hero-mosaic {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(8px, 2vw, 24px);
+  }
+  .hero-lane { display: flex; min-inline-size: 0; flex-direction: column; }
+  .hero-lane:last-child { padding-block-start: clamp(23px, 3.6vw, 42px); }
+  .hero-sample {
+    box-sizing: border-box;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-inline-size: 0;
+    padding: clamp(9px, 1.2vw, 16px);
+    border: 1px solid var(--tkw-color-neutral-200);
+    border-radius: 12px;
+    background: var(--tkw-color-neutral-0);
+    box-shadow: 0 3px 9px color-mix(in srgb, var(--tkw-color-neutral-1000) 8%, transparent);
+  }
+  .hero-sample-name {
+    color: var(--tkw-color-neutral-600);
+    font-size: .6875rem;
+    line-height: 1.45;
+  }
+  .hero-card-sample {
+    inline-size: 94%;
+    border-color: var(--home-hero-accent);
+    background: var(--home-hero-subtle);
+    color: var(--home-hero-ink);
+  }
+  .hero-card-header { min-block-size: 116px; }
+  .hero-card-header .hero-sample-name { color: inherit; margin-block-end: auto; }
+  .hero-card-title { font-size: .875rem; }
+  .hero-card-description { color: inherit; font-size: .75rem; }
+  .hero-switch-sample { align-self: end; inline-size: max(106px, 78%); margin-block-start: 13px; }
+  .hero-slider-sample { inline-size: 98%; margin-block-start: 22px; }
+  .hero-icon-sample {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    align-self: end;
+    inline-size: max(100px, 64%);
+    margin-block-start: 10px;
+  }
+  .hero-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 9px;
+    background: var(--home-hero-subtle);
+    color: var(--home-hero-ink);
+  }
+  .hero-button-sample { inline-size: max(102px, 70%); }
+  .hero-select-sample { margin-block-start: 19px; }
+  .hero-checkbox-sample { align-self: end; inline-size: max(126px, 90%); margin-block-start: 9px; }
+  .hero-radio-sample { inline-size: 95%; margin-block-start: 21px; }
+  .hero-button-sample .hero-save {
+    justify-self: start;
+    min-block-size: 44px;
+    border-color: var(--home-hero-accent);
+    background: var(--home-hero-subtle);
+    color: var(--home-hero-ink);
+    font-size: 1rem;
+  }
+  @media (hover: hover) {
+    .hero-button-sample .hero-save:hover { background: color-mix(in srgb, var(--home-hero-accent) 14%, var(--home-hero-subtle)); }
+    .hero-palette button:hover { background: var(--tkw-color-neutral-100); }
+  }
+  .hero-button-sample .hero-save:active { background: color-mix(in srgb, var(--home-hero-accent) 24%, var(--home-hero-subtle)); }
+  .hero-feedback { margin: 0; color: var(--home-hero-ink); font-size: .75rem; }
+  .hero-feedback:empty { position: absolute; }
+  .hero-switch-sample :global(.tkw-switch-field),
+  .hero-checkbox-sample :global(.tkw-checkbox-field),
+  .hero-slider-sample :global(.tkw-slider),
+  .hero-radio-sample :global(.tkw-radio-group),
+  .hero-radio-sample :global(.tkw-radio-field) { font-size: .875rem; }
+  .hero-slider-sample :global(.tkw-slider__heading) { column-gap: 6px; }
+  .hero-checkbox-sample :global(.tkw-checkbox-field__label) { min-block-size: 44px; }
+  .hero-radio-sample :global(.tkw-radio-group__options) { column-gap: 6px; }
+  .hero-radio-sample :global(.tkw-radio-field__label) { min-inline-size: 44px; gap: 4px; }
+  .hero-palette {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(44px, 1fr));
+    max-inline-size: 416px;
+    margin: 16px auto 0;
+  }
+  .hero-palette[hidden] { display: none; }
+  .hero-palette button {
+    display: grid;
+    place-items: center;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--tkw-color-neutral-900);
+    cursor: pointer;
+  }
+  .hero-palette button:focus-visible {
+    outline: 2px solid var(--tkw-color-neutral-900);
+    outline-offset: -2px;
+  }
+  .hero-swatch-color {
+    inline-size: 26px;
+    block-size: 18px;
+    border-radius: 5px;
+    forced-color-adjust: none;
+  }
+  .hero-swatch[aria-pressed='true'] .hero-swatch-color {
+    outline: 2px solid var(--tkw-color-neutral-900);
+    outline-offset: 2px;
+  }
+  .hero-playback-icon {
+    inline-size: 0;
+    block-size: 0;
+    border-block: 6px solid transparent;
+    border-inline-start: 9px solid currentColor;
+  }
+  .hero-playback[data-playing] .hero-playback-icon {
+    box-sizing: border-box;
+    inline-size: 9px;
+    block-size: 12px;
+    border-block: 0;
+    border-inline: 2px solid currentColor;
+  }
+  @media (max-width: 410px) {
+    .hero-checkbox-sample { inline-size: 100%; }
+    .hero-palette { grid-template-columns: repeat(4, minmax(44px, 1fr)); max-inline-size: 236px; }
+  }
+</style>

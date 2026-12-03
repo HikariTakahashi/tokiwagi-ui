@@ -37,19 +37,7 @@ const state = sliderState(id, {
 </tkw-slider>
 
 <script>
-  import { connectSlider } from '../lib/slider-dom';
+  import { registerAstroSlider } from '../lib/astro-slider-dom';
 
-  if (!customElements.get('tkw-slider')) {
-    customElements.define('tkw-slider', class extends HTMLElement {
-      private disconnect?: () => void;
-
-      connectedCallback() {
-        this.disconnect = connectSlider(this);
-      }
-
-      disconnectedCallback() {
-        this.disconnect?.();
-      }
-    });
-  }
+  registerAstroSlider();
 </script>

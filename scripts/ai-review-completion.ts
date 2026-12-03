@@ -261,6 +261,23 @@ export async function restoreReviewStatus(
   return { head, result };
 }
 
+export async function restoreRequestedReviewStatus(
+  api: ReviewAPI,
+  pullNumber: string | undefined,
+  expectedHead: string | undefined,
+  needsCopilot: (pr: Pull) => boolean | Promise<boolean> = needsCopilotForPull,
+) {
+  if (!pullNumber || !/^[1-9]\d*$/.test(pullNumber) || !expectedHead || !fullSha.test(expectedHead)) {
+    throw new Error('対象PRの番号と完全な先端SHAを指定してください。');
+  }
+
+  const restored = await restoreReviewStatus(api, pullNumber, needsCopilot, expectedHead);
+  if (!restored) {
+    throw new Error(`PR #${pullNumber} のレビュー完了を確認できませんでした。PRの状態、先端SHA、レビュー結果を確認してください。`);
+  }
+  return restored;
+}
+
 // 同じHEADに別PRの成功があっても、このPR自身のレビュー完了が必要。
 export async function mergeReviewedPull(
   { get, merge }: { get: GetPath; merge: MergePull },
@@ -366,6 +383,15 @@ if (import.meta.main) {
     else console.log(message);
   } else if (!summaryPath) {
     throw new Error('GitHub Actionsの実行概要の保存先を取得できませんでした。');
+  } else if (process.argv.includes('--restore-pr')) {
+    const { PR_NUMBER, PR_HEAD_SHA } = process.env;
+    const { head, result } = await restoreRequestedReviewStatus(api, PR_NUMBER, PR_HEAD_SHA);
+    appendFileSync(summaryPath, [
+      `## PR #${PR_NUMBER} (${head})`,
+      '',
+      ...reviewSummary(result),
+      '',
+    ].join('\n'));
   } else if (process.argv.includes('--restore-head')) {
     const { GITHUB_REF_NAME, GITHUB_REPOSITORY_OWNER, GITHUB_SHA } = process.env;
     if (!GITHUB_REF_NAME || !GITHUB_REPOSITORY_OWNER || !GITHUB_SHA || !fullSha.test(GITHUB_SHA)) {

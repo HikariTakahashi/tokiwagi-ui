@@ -1,0 +1,43 @@
+---
+import { TCard, TCardActionArea, TCardBody, TCardHeader, TCardTitle } from 'tokiwagi-ui/astro';
+import { colors, neutralTokenName, neutrals, secondaryColors, secondaryTokenName, semanticColors,
+  semanticTokenName, tokenName } from '../lib/palette';
+
+const palettes = [
+  { title: 'プライマリー', swatches: colors.map(([key, name]) => ({ name, token: tokenName(key) })) },
+  { title: 'セカンダリー', swatches: secondaryColors.map(([key, name]) => ({ name, token: secondaryTokenName(key) })) },
+  { title: 'セマンティック', showLabels: true, swatches: semanticColors.map(([key, name]) => ({ name, token: semanticTokenName(key) })) },
+];
+const swatchHref = (token: string) => '/colors/#' + token.replace('--tkw-color-', '');
+---
+<div class="home-palette-grid">
+  {palettes.map(({ title, showLabels, swatches }) => (
+    <TCard as="article" size="sm" class="home-palette-card">
+      <TCardBody class="home-palette-preview">
+        <div class="home-swatches">
+          {swatches.map(({ name, token }) => (
+            <a class="home-color-swatch" href={swatchHref(token)} aria-label={name + 'の色見本'} title={name}>
+              <span class="home-swatch-color" style={{ background: `var(${token})` }}></span>
+              {showLabels && <span>{name}</span>}
+            </a>
+          ))}
+        </div>
+      </TCardBody>
+      <TCardHeader>
+        <TCardTitle><a class="home-palette-link" href={swatchHref(swatches[0]!.token)}>{title}</a></TCardTitle>
+      </TCardHeader>
+    </TCard>
+  ))}
+  <TCard as="article" size="sm" class="home-palette-card">
+    <TCardActionArea class="home-palette-action" href="/colors/#neutral">
+      <TCardBody class="home-palette-preview">
+        <div class="home-neutral-swatches" aria-hidden="true">
+          {neutrals.map(([step]) => (
+            <span class="home-swatch-color" style={{ background: `var(${neutralTokenName(step)})` }}></span>
+          ))}
+        </div>
+      </TCardBody>
+      <TCardHeader><TCardTitle>ニュートラル</TCardTitle></TCardHeader>
+    </TCardActionArea>
+  </TCard>
+</div>

@@ -7,9 +7,16 @@ type Event = { branches?: string[]; paths?: string[]; workflows?: string[]; type
 type Workflow = { on: Record<string, Event | null>; jobs: Record<string, Job>; permissions: Record<string, string>; env?: Record<string, string> };
 const workflow = (name: string) => Bun.YAML.parse(readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), 'utf8')) as Workflow;
 // ここで使う条件式は比較・論理演算のみ。実ファイルの式を境界条件ごとに評価する。
-const condition = (expression: string | undefined, needs: object, steps: object = {}, cancelled = false) => {
+const condition = (
+  expression: string | undefined,
+  { needs = {}, steps = {}, cancelled = false, github = {} }: {
+    needs?: object; steps?: object; cancelled?: boolean; github?: object;
+  } = {},
+) => {
   if (!expression) throw new Error('実行条件がありません');
-  return Boolean(new Function('needs', 'steps', 'cancelled', `return (${expression.replace(/^\$\{\{\s*|\s*\}\}$/g, '')});`)(needs, steps, () => cancelled));
+  const source = expression.replace(/^\$\{\{\s*|\s*\}\}$/g, '');
+  const evaluate = new Function('needs', 'steps', 'cancelled', 'github', `return (${source});`);
+  return Boolean(evaluate(needs, steps, () => cancelled, github));
 };
 
 // 必須チェック名を保ったまま、不要なら省略し、判定失敗では既存チェック自身を失敗させる。
@@ -24,9 +31,9 @@ test('6チェックは判定成功時だけ省略でき判定失敗を通過さ�
     for (const result of ['success', 'failure', 'skipped', 'cancelled']) {
       for (const required of ['true', 'false']) {
         const needs = { changes: { result, outputs: { [id]: required } } };
-        expect(condition(job.if, needs)).toBe(result !== 'success' || required === 'true');
-        expect(condition(job.if, needs, {}, true)).toBe(false);
-        expect(condition(job.steps[0]!.if, needs)).toBe(result !== 'success');
+        expect(condition(job.if, { needs })).toBe(result !== 'success' || required === 'true');
+        expect(condition(job.if, { needs, cancelled: true })).toBe(false);
+        expect(condition(job.steps[0]!.if, { needs })).toBe(result !== 'success');
       }
     }
     expect(job.steps[0]!.run).toBe('exit 1');
@@ -65,10 +72,10 @@ test('補助ワークフローはmainのコードを取得し実行元と権限�
   for (const [name, id] of [['sync-wiki', 'sync'], ['visual-transfer', 'transfer'], ['visual-approve', 'approve']] as const) {
     const config = workflow(name);
     const job = config.jobs[id]!;
-    const allowed = new Function('github', `return (${job.if});`);
     for (const repository of ['HikariTakahashi/tokiwagi-ui', 'someone/fork']) {
       for (const ref of ['refs/heads/main', 'refs/heads/feature', 'refs/pull/1/merge']) {
-        expect(allowed({ repository, ref })).toBe(repository === 'HikariTakahashi/tokiwagi-ui' && ref === 'refs/heads/main');
+        expect(condition(job.if, { github: { repository, ref } }))
+          .toBe(repository === 'HikariTakahashi/tokiwagi-ui' && ref === 'refs/heads/main');
       }
     }
     expect(config.permissions).toEqual({ contents: name === 'sync-wiki' ? 'write' : 'read' });
@@ -79,6 +86,52 @@ test('補助ワークフローはmainのコードを取得し実行元と権限�
     const setup = job.steps.find(step => step.uses?.startsWith('oven-sh/setup-bun@'))!;
     expect(setup.with?.['bun-version']).toBe(bunVersion);
     for (const step of job.steps.filter(step => step.uses)) expect(step.uses).toMatch(/@[a-f0-9]{40}$/);
+  }
+});
+
+// 復元は本体のmainだけで動かし、手動起動にはPR番号と完全な先端SHAの入力欄を必須にする。
+test('AIレビュー復元は本体のmainに限定し手動起動の入力を必須にする', () => {
+  const config = workflow('restore-ai-review-status');
+  expect(Object.keys(config.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
+  expect(config.on.workflow_dispatch?.inputs).toMatchObject({
+    pr_number: { required: true, type: 'string' },
+    head_sha: { required: true, type: 'string' },
+  });
+
+  const job = config.jobs.restore!;
+  for (const [repository, ref, allowed] of [
+    ['HikariTakahashi/tokiwagi-ui', 'refs/heads/main', true],
+    ['HikariTakahashi/tokiwagi-ui', 'refs/heads/feature', false],
+    ['HikariTakahashi/tokiwagi-ui', 'refs/pull/1/merge', false],
+    ['HikariTakahashi/tokiwagi-ui', 'refs/tags/main', false],
+    ['someone/fork', 'refs/heads/main', false],
+  ] as const) {
+    for (const event_name of ['schedule', 'workflow_dispatch']) {
+      expect(condition(job.if, { github: { repository, ref, event_name } })).toBe(allowed);
+    }
+  }
+});
+
+// 定期起動と手動起動は対応するコマンドだけを実行し、手動入力を復元スクリプトに渡す。
+test('AIレビュー復元はイベント別に実行し手動入力を指定PRの復元に渡す', () => {
+  const command = 'bun scripts/ai-review-completion.ts';
+  const scheduledCommand = `${command} --restore`;
+  const manualCommand = `${command} --restore-pr`;
+  const steps = workflow('restore-ai-review-status').jobs.restore!.steps
+    .filter(step => step.run?.startsWith(`${command} `));
+  const scheduled = steps.find(step => step.run === scheduledCommand);
+  const manual = steps.find(step => step.run === manualCommand);
+  expect(scheduled?.env).toEqual({ GH_TOKEN: '${{ github.token }}' });
+  expect(manual?.env).toMatchObject({
+    GH_TOKEN: '${{ github.token }}', PR_NUMBER: '${{ inputs.pr_number }}', PR_HEAD_SHA: '${{ inputs.head_sha }}',
+  });
+  for (const [event_name, expected] of Object.entries({
+    schedule: [scheduledCommand],
+    workflow_dispatch: [manualCommand],
+    pull_request: [],
+  })) {
+    const activeSteps = steps.filter(step => !step.if || condition(step.if, { github: { event_name } }));
+    expect(activeSteps.map(step => step.run)).toEqual(expected);
   }
 });
 
@@ -129,7 +182,7 @@ test('レポート転送は対象実行と引数・通知・Secretの受け渡�
   expect(job.steps.filter(step => step.env?.VISUAL_STORAGE_TOKEN)).toEqual([transfer]);
   expect(transfer.env?.VISUAL_STORAGE_TOKEN).toBe('${{ secrets.VISUAL_STORAGE_TOKEN }}');
   expect(comment.env?.REPORT_TRANSFER_OUTCOME).toBe('${{ steps.transfer.outcome }}');
-  expect(condition(comment.if, {}, { status: { outputs: { skipped: 'false' } } }, true)).toBe(false);
+  expect(condition(comment.if, { steps: { status: { outputs: { skipped: 'false' } } }, cancelled: true })).toBe(false);
 });
 
 // 基準承認は必須の候補実行IDを手動指定し、生成元を検証するコマンドにだけ保管用Secretを渡す。
@@ -160,8 +213,8 @@ test('画像比較省略の条件が転送と通知の全ステップを停止�
   const downstream = steps.slice(install);
   expect(downstream).toHaveLength(3);
   for (const step of downstream) {
-    expect(condition(step.if, {}, { status: { outputs: { skipped: 'true' } } })).toBe(false);
-    expect(condition(step.if, {}, { status: { outputs: { skipped: 'false' } } })).toBe(true);
+    expect(condition(step.if, { steps: { status: { outputs: { skipped: 'true' } } } })).toBe(false);
+    expect(condition(step.if, { steps: { status: { outputs: { skipped: 'false' } } } })).toBe(true);
   }
   const comment = downstream[2]!;
   expect(comment.if).toContain('!cancelled()');

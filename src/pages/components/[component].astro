@@ -1,0 +1,177 @@
+---
+import type { MarkdownInstance } from 'astro';
+import { Code } from 'astro:components';
+import '../../styles/global.css';
+import '../../styles/component-docs.css';
+import 'tokiwagi-ui/button.css';
+import 'tokiwagi-ui/card.css';
+import 'tokiwagi-ui/checkbox.css';
+import 'tokiwagi-ui/header.css';
+import 'tokiwagi-ui/link.css';
+import 'tokiwagi-ui/link-button.css';
+import 'tokiwagi-ui/radio.css';
+import 'tokiwagi-ui/select.css';
+import 'tokiwagi-ui/sidebar.css';
+import 'tokiwagi-ui/slider.css';
+import 'tokiwagi-ui/switch.css';
+import 'tokiwagi-ui/text.css';
+import { TBrand, THeader, THeaderLink, THeaderSection, TLink } from 'tokiwagi-ui/astro';
+import ComponentDocNavigation from '../../components/ComponentDocNavigation.astro';
+import ComponentDocPreview from '../../components/ComponentDocPreview.astro';
+import { docCodeLanguages, docCodeTheme } from '../../lib/component-doc-code';
+import { componentDocExamples, docExampleCode, docFrameworks } from '../../lib/component-doc-examples';
+import { componentReadmeSection } from '../../lib/component-doc-readme';
+import { componentDocNames, type ComponentDocName } from '../../lib/component-docs';
+
+interface Props {
+  name: ComponentDocName;
+}
+
+export function getStaticPaths() {
+  return componentDocNames.map(name => ({ params: { component: name.toLowerCase() }, props: { name } }));
+}
+
+const { name } = Astro.props;
+const readmes = import.meta.glob<MarkdownInstance<Record<string, unknown>>>('../../../components/*/README.md', { eager: true });
+const readme = readmes['../../../components/' + name + '/README.md'];
+if (!readme) throw new Error(name + 'のREADMEがありません');
+
+const source = await readme.compiledContent();
+const overview = componentReadmeSection(source, name, '概要');
+const accessibility = componentReadmeSection(source, name, '表示とアクセシビリティ');
+const { css, basic, examples } = componentDocExamples[name];
+const sections = [
+  { heading: 'example-basic', example: basic },
+  ...examples.map((example, index) => ({ heading: 'example-' + (index + 1), example })),
+];
+const frameworks = { astro: 'Astro', react: 'React', vue: 'Vue' };
+const storybook = 'http://localhost:6006/';
+const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content={name + 'の作例、React・Vue・Astroのコード例とアクセシビリティの利用ルール。'} />
+    <title>{name} | コンポーネント | Tokiwagi UI</title>
+  </head>
+  <body class="component-doc-page">
+    <TLink class="component-doc-skip" href="#main">本文へスキップ</TLink>
+    <THeader class="component-doc-header" scrollLabel="サイトヘッダーナビゲーション">
+      <THeaderSection position="left">
+        <a class="component-doc-brand" href="/" aria-label="Tokiwagi UI ホーム"><TBrand /></a>
+      </THeaderSection>
+      <THeaderSection position="right">
+        <nav class="flex" aria-label="サイトナビゲーション">
+          <THeaderLink href="/">概要</THeaderLink>
+          <THeaderLink href="/colors/">カラー</THeaderLink>
+          <THeaderLink href="/icons/">アイコン</THeaderLink>
+          <THeaderLink href="/components/" aria-current="location">コンポーネント</THeaderLink>
+        </nav>
+      </THeaderSection>
+    </THeader>
+
+    <div class="component-doc-layout">
+      <aside class="component-doc-sidebar">
+        <ComponentDocNavigation current={name} />
+      </aside>
+      <details class="component-doc-mobile-menu">
+        <summary>コンポーネント <span>{name}</span></summary>
+        <ComponentDocNavigation current={name} />
+      </details>
+
+      <main id="main" class="component-doc-main" data-component-doc={name} tabindex="-1">
+        <header class="component-doc-intro">
+          <div>
+            <h1>{name}</h1>
+            <div class="component-doc-overview" set:html={overview} />
+            {(name === 'TLogo' || name === 'TBrand') && (
+              <p class="component-doc-brand-license"><TLink href={repository + '/blob/main/LICENSE-SCOPE.md'}>ブランド資産の利用条件</TLink></p>
+            )}
+          </div>
+          <div class="component-doc-tools">
+            <div class="component-doc-frameworks" role="group" aria-label="コード例のフレームワーク" data-doc-frameworks hidden>
+              {docFrameworks.map(framework => (
+                <button type="button" data-doc-framework={framework} aria-pressed={framework === 'astro'}>{frameworks[framework]}</button>
+              ))}
+            </div>
+            <TLink href="#accessibility" size="sm">アクセシビリティへ</TLink>
+          </div>
+        </header>
+
+        {sections.map(({ heading, example }) => {
+          const samples = example.groups.flatMap(group => group.samples);
+          const labelProp = Object.keys(samples[0]!.node.props).find(key =>
+            samples.every(sample => String(sample.node.props[key]) === sample.label));
+          return (
+            <section class="component-doc-section" aria-labelledby={heading} data-doc-example={heading} data-doc-css={css} data-doc-label-prop={labelProp}>
+              <h2 id={heading}>{example.title}</h2>
+              <div class="component-doc-preview" role="group" aria-label={example.title + 'のプレビュー'} data-doc-preview>
+                <div data-doc-preview-original>
+                  {example.groups.map(({ title, samples }) => (
+                    <div class="component-doc-preview-group">
+                      {title && <h3>{title}</h3>}
+                      <ul class="component-doc-samples">
+                        {samples.map(({ label, node, state }) => (
+                          <li class="component-doc-sample" data-preview-tag={node.tag}>
+                            <div class="component-doc-sample-content" data-demo-state={state}>
+                              <ComponentDocPreview node={node} />
+                            </div>
+                            {label && <span class="component-doc-sample-label">{label}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div data-doc-preview-live hidden></div>
+                {name === 'TButton' && <p class="component-doc-feedback" role="status" data-demo-feedback></p>}
+              </div>
+              <div class="component-doc-code" data-doc-code>
+                <div class="component-doc-code-toolbar">
+                  <span>コード例</span>
+                  <div class="component-doc-code-actions">
+                    <button type="button" data-doc-reset aria-label={example.title + 'の初期コードに戻す'} hidden>初期コードに戻す</button>
+                    <button type="button" data-doc-copy aria-label={example.title + 'のコード例をコピー'} hidden>コピー</button>
+                  </div>
+                </div>
+                {docFrameworks.map(framework => (
+                  <div data-doc-snippet={framework} hidden={framework !== 'astro'}>
+                    <Code
+                      code={docExampleCode(example, framework, css)}
+                      lang={docCodeLanguages[framework]}
+                      theme={docCodeTheme}
+                      tabindex="0"
+                      role="region"
+                      aria-label={example.title + 'のコード例'}
+                    />
+                  </div>
+                ))}
+                <div data-doc-editor-host aria-label={example.title + 'のコードエディター'} hidden></div>
+                <p id={heading + '-edit-message'} class="component-doc-edit-message" data-doc-edit-message role="status" hidden></p>
+                <span class="component-doc-visually-hidden" role="status" data-doc-copy-feedback></span>
+              </div>
+            </section>
+          );
+        })}
+
+        <section class="component-doc-section component-doc-accessibility" id="accessibility" aria-labelledby="accessibility-title" tabindex="-1">
+          <h2 id="accessibility-title">アクセシビリティ</h2>
+          <div class="component-doc-readme" set:html={accessibility} />
+        </section>
+
+        <footer class="component-doc-footer">
+          <TLink href={repository + '/tree/main/components/' + name}>利用ルール</TLink>
+          <TLink href={storybook + '?path=/story/components-' + name.toLowerCase() + '--default'} target="_blank" rel="noopener noreferrer">Storybookで試す</TLink>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
+
+<script>
+  import { initializeComponentDocPage } from '../../scripts/component-doc-page';
+  initializeComponentDocPage(document);
+</script>
