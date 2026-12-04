@@ -48,6 +48,12 @@ interface HeaderPlacement<T> {
   order?: number;
 }
 
+export function fallbackHeaderRows<T>(sections: HeaderPlacement<T>[]) {
+  return groupHeaderSections(sections.map((section, order) => ({
+    ...section, content: { ...section, order },
+  })), 'base');
+}
+
 export function groupHeaderSections<T>(sections: HeaderPlacement<T>[], breakpoint: HeaderBreakpoint) {
   const groups = new Map<number, HeaderPlacement<T>[]>();
   for (const section of sections) {

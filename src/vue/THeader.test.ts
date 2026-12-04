@@ -1,26 +1,64 @@
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test';
 import { Window } from 'happy-dom';
-import { createSSRApp, h, nextTick, ref } from 'vue';
+import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { THeader, THeaderSection, THeaderButton, THeaderLink, TIcon, THeaderButtonGroup, headerTones, type HeaderSectionPosition } from 'tokiwagi-ui/vue';
 
 let window: Window;
 const globals = new Map<string, PropertyDescriptor | undefined>();
 
-// SSRでbaseを使い、空段を詰めて各段のセクションを左から順に描画する。
-test('Vueヘッダーのrowは名前付きの段を表示順に並べる', async () => {
+// SSRのbase順でhydrateし、段が変わっても操作中の同じDOMと子の状態を保つ。
+test('Vueヘッダーは幅に応じて段を移し、入力値と状態を保持する', async () => {
+  const Editor = defineComponent({
+    setup() {
+      const count = ref(0);
+      return () => [h('input', { value: '予定' }), h(THeaderButton, { onClick: () => count.value++ }, () => String(count.value))];
+    },
+  });
   const page = { render: () => h(THeader, { rowLabels: { 3: 'カレンダーの操作' } }, () => [
-    h(THeaderSection, { position: 'right', row: { base: 3, lg: 1 }, id: 'date' }, () => h(THeaderButton, {}, () => '今日')),
-    h(THeaderSection, { position: 'left', class: 'custom' }, () => 'ブランド'),
+    h(THeaderSection, { position: 'right', row: { base: 3, sm: 2, lg: 1 }, id: 'editor' }, () => h(Editor)),
+    h(THeaderSection, { position: 'right', id: 'settings' }, () => '設定'),
+    h(THeaderSection, { position: 'left', id: 'brand' }, () => 'ブランド'),
     h(THeaderSection, { position: 'center', row: 3, id: 'calendar' }, () => '予定'),
   ]) };
+  const width = window.innerWidth;
+  window.happyDOM.setViewport({ width: 390 });
   const host = document.createElement('div');
   host.innerHTML = await renderToString(createSSRApp(page));
-  const regions = [...host.querySelectorAll('[role="region"][tabindex="0"]')];
-  expect(regions.map(region => region.getAttribute('data-tkw-header-row'))).toEqual(['1', '3']);
-  expect(regions.map(region => region.getAttribute('aria-label'))).toEqual(['ヘッダー操作', 'カレンダーの操作']);
-  expect(regions[0]?.querySelector('.custom')?.textContent).toBe('ブランド');
-  expect([...regions[1]!.querySelectorAll('.tkw-header-section')].map(section => section.id)).toEqual(['calendar', 'date']);
+  document.body.append(host);
+  expect([...host.querySelectorAll('.tkw-header-section')].map(section => section.id)).toEqual(['brand', 'settings', 'calendar', 'editor']);
+  expect(host.querySelectorAll('.tkw-header__row-break')).toHaveLength(1);
+  const input = host.querySelector('input')!;
+  const button = host.querySelector('button')!;
+  const app = createSSRApp(page);
+  try {
+    app.mount(host);
+    const shadow = host.querySelector('.tkw-header__sections')!.shadowRoot!;
+    const placement = (row: number) => [...shadow.querySelectorAll(`[data-tkw-header-row="${row}"] slot`)]
+      .map(slot => (slot as HTMLSlotElement).assignedElements()[0]?.firstElementChild?.id);
+    expect([...shadow.querySelectorAll('[role="region"][tabindex="0"]')].map(region => region.getAttribute('aria-label')))
+      .toEqual(['ヘッダー操作', 'カレンダーの操作']);
+    expect(placement(3)).toEqual(['calendar', 'editor']);
+    button.click();
+    await nextTick();
+    input.value = '入力中';
+    input.focus();
+    for (const [width, row] of [[640, 2], [1024, 1], [390, 3]] as const) {
+      window.happyDOM.setViewport({ width });
+      await nextTick();
+      expect(placement(row)).toContain('editor');
+      if (row === 1) expect(placement(1)).toEqual(['brand', 'editor', 'settings']);
+      expect(host.querySelector('input')).toBe(input);
+      expect(host.querySelector('button')).toBe(button);
+      expect(input.value).toBe('入力中');
+      expect(document.activeElement).toBe(input);
+      expect(button.textContent).toBe('1');
+    }
+  } finally {
+    app.unmount();
+    window.happyDOM.setViewport({ width });
+    host.remove();
+  }
 });
 
 // activeのSSRとhydrate後の切替でも同じDOMを保ち、選択や現在地のARIAは独立したままにする。
