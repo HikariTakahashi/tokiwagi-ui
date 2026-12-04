@@ -21,6 +21,7 @@ export type { THeaderLinkProps } from './THeaderLinkProps';
 export { default as THeaderButtonGroup } from './THeaderButtonGroup.astro';
 export type { THeaderButtonGroupProps } from './THeaderButtonGroupProps';
 export { headerTones, type HeaderTone, type HeaderSectionPosition } from '../lib/header';
+export type { HeaderRowLabels, HeaderSectionRow, ResponsiveHeaderRow } from '../lib/header-rows';
 export { default as THeaderSection } from './THeaderSection.astro';
 export type { THeaderSectionProps } from './THeaderSectionProps';
 

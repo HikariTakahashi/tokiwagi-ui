@@ -9,11 +9,15 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 36px;
+  min-height: 36px;
   color: var(--tkw-header-text, var(--tkw-color-neutral-900));
   background: var(--tkw-header-background, var(--tkw-color-neutral-0));
   box-shadow: 0 1px 0 var(--tkw-color-neutral-200);
   font-family: var(--tkw-font-family-sans);
+}
+.tkw-header > .tkw-header__scroll + .tkw-header__scroll {
+  margin-block-start: 1px;
+  box-shadow: 0 -1px 0 var(--tkw-color-neutral-200);
 }
 .tkw-header__scroll {
   height: 36px;

@@ -1,0 +1,16 @@
+---
+import type { HeaderRowLabels } from '../../lib/header-rows';
+
+interface Props {
+  scrollLabel?: string;
+  rowLabels?: HeaderRowLabels;
+}
+
+const { scrollLabel, rowLabels } = Astro.props;
+---
+<tkw-header-rows-controller hidden data-scroll-label={scrollLabel} data-row-labels={rowLabels && JSON.stringify(rowLabels)} />
+
+<script>
+  import { registerAstroHeaderRows } from '../../lib/astro-header-rows';
+  registerAstroHeaderRows();
+</script>

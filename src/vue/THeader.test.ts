@@ -7,6 +7,22 @@ import { THeader, THeaderSection, THeaderButton, THeaderLink, TIcon, THeaderButt
 let window: Window;
 const globals = new Map<string, PropertyDescriptor | undefined>();
 
+// SSRでbaseを使い、空段を詰めて各段のセクションを左から順に描画する。
+test('Vueヘッダーのrowは名前付きの段を表示順に並べる', async () => {
+  const page = { render: () => h(THeader, { rowLabels: { 3: 'カレンダーの操作' } }, () => [
+    h(THeaderSection, { position: 'right', row: { base: 3, lg: 1 }, id: 'date' }, () => h(THeaderButton, {}, () => '今日')),
+    h(THeaderSection, { position: 'left', class: 'custom' }, () => 'ブランド'),
+    h(THeaderSection, { position: 'center', row: 3, id: 'calendar' }, () => '予定'),
+  ]) };
+  const host = document.createElement('div');
+  host.innerHTML = await renderToString(createSSRApp(page));
+  const regions = [...host.querySelectorAll('[role="region"][tabindex="0"]')];
+  expect(regions.map(region => region.getAttribute('data-tkw-header-row'))).toEqual(['1', '3']);
+  expect(regions.map(region => region.getAttribute('aria-label'))).toEqual(['ヘッダー操作', 'カレンダーの操作']);
+  expect(regions[0]?.querySelector('.custom')?.textContent).toBe('ブランド');
+  expect([...regions[1]!.querySelectorAll('.tkw-header-section')].map(section => section.id)).toEqual(['calendar', 'date']);
+});
+
 // activeのSSRとhydrate後の切替でも同じDOMを保ち、選択や現在地のARIAは独立したままにする。
 test('Vueヘッダーのactiveはボタンとリンクの選択状態から独立して更新できる', async () => {
   const active = ref<boolean | undefined>(undefined);

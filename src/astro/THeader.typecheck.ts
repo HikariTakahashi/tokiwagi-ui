@@ -19,6 +19,14 @@ const oldHeader: THeaderProps = { start: '左', end: '右' };
 void [section, missingSectionPosition, invalidSectionPosition, oldHeader];
 
 import { headerBackgroundColors, type HeaderBackgroundColor } from 'tokiwagi-ui/astro';
+import type { ResponsiveHeaderRow } from 'tokiwagi-ui/astro';
+const responsiveRow: ResponsiveHeaderRow = { base: 2, lg: 1 };
+const rowsHeader: THeaderProps = { rowLabels: { 2: '共有' } };
+const placed: THeaderSectionProps = { position: 'left', row: responsiveRow };
+// @ts-expect-error レスポンシブ指定にはbaseが必要。
+const invalidRow: THeaderSectionProps = { position: 'left', row: { lg: 1 } };
+void [rowsHeader, placed, invalidRow];
+
 const backgroundColor: HeaderBackgroundColor = '--tkw-color-secondary-navy';
 const coloredHeader: THeaderProps = { backgroundColor };
 // @ts-expect-error 任意の色や未定義トークンは指定できない。

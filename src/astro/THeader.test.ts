@@ -15,6 +15,33 @@ plugin({ name: 'astro-header-test', setup(build) {
 const { THeader, THeaderSection, THeaderButton, THeaderLink, THeaderButtonGroup, TIcon } = await import('tokiwagi-ui/astro');
 const container = await experimental_AstroContainer.create();
 
+// SSRではbaseの配置を使い、空段を省いたHTMLとブラウザーで使う段の情報を出力する。
+test('Astroヘッダーはrowで段をまとめ、セクションの属性と元のHTMLを保持する', async () => {
+  const window = new Window();
+  try {
+    const section = (props: Record<string, unknown>, content: string) =>
+      container.renderToString(THeaderSection, { props, slots: { default: content } });
+    const html = await section({ position: 'right', row: { base: 3, sm: 2, lg: 1 }, id: 'share' }, '<a href="/?q=&amp;">共有</a>')
+      + '\n  <!-- セクションの間 -->\n'
+      + await section({ position: 'left', row: 3, id: 'project' }, '予定');
+    window.document.body.innerHTML = await container.renderToString(THeader, {
+      props: { rowLabels: { 3: '予定の操作' }, backgroundColor: '--tkw-color-secondary-navy' }, slots: { default: html },
+    });
+    const header = window.document.querySelector('header')!;
+    expect(header.getAttribute('data-background')).toBe('--tkw-color-secondary-navy');
+    const regions = [...header.querySelectorAll('[role="region"][tabindex="0"]')];
+    expect(regions.map(region => region.getAttribute('aria-label'))).toEqual(['予定の操作']);
+    expect(regions[0]?.getAttribute('data-tkw-header-row')).toBe('3');
+    expect([...regions[0]!.querySelectorAll('.tkw-header-section')].map(node => node.id)).toEqual(['project', 'share']);
+    expect(header.querySelector('#share')?.getAttribute('data-tkw-header-rows')).toBe('3,2,1');
+    expect(header.querySelector('#share a')?.getAttribute('href')).toBe('/?q=&');
+    expect(header.querySelectorAll('tkw-header-rows-controller')).toHaveLength(1);
+    for (const row of [0, 1.5, -1, { lg: 1 }, { base: 1, xl: 2 }]) {
+      expect(await section({ position: 'left', row }, '予定').catch((error: Error) => error.message)).toContain('row');
+    }
+  } finally { await window.happyDOM.close(); }
+});
+
 // activeの有無を静的HTMLへ反映し、既存の選択・現在地と独立させ、型を迂回した不正値を拒否する。
 test('Astroヘッダーのactiveはボタンとリンクの選択状態から独立して出力される', async () => {
   const window = new Window();

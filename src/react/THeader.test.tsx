@@ -117,6 +117,39 @@ afterAll(async () => {
   }
 });
 
+// 固定段とレスポンシブ段の初期HTMLを確認し、ハイドレーション後も記述した操作を維持する。
+test('Reactヘッダーのrowは空段を省き、baseの段と領域名を出力する', async () => {
+  let clicks = 0;
+  const page = <THeader rowLabels={{ 1: 'アプリの操作', 3: '予定調整の操作' }}>
+    <THeaderSection row={{ base: 3, sm: 2, lg: 1 }} position="right">
+      <THeaderLink href="/calendar">予定</THeaderLink>
+    </THeaderSection>
+    <THeaderSection position="left" id="app-section" onClick={() => { clicks++; }}>
+      <THeaderButton>共有</THeaderButton>
+    </THeaderSection>
+    <THeaderSection row={3} position="center">候補</THeaderSection>
+  </THeader>;
+  const host = document.createElement('div');
+  host.innerHTML = renderToString(page);
+  document.body.append(host);
+  const regions = [...host.querySelectorAll('[role="region"][tabindex="0"]')];
+  expect(regions.map(region => region.getAttribute('data-tkw-header-row'))).toEqual(['1', '3']);
+  expect(regions.map(region => region.getAttribute('aria-label'))).toEqual(['アプリの操作', '予定調整の操作']);
+  expect(regions[0]?.querySelector('#app-section')).not.toBeNull();
+  expect([...regions[1]!.querySelectorAll('[data-position]')].map(section => section.getAttribute('data-position')))
+    .toEqual(['center', 'right']);
+  const recovered: unknown[] = [];
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  try {
+    await act(async () => { root = hydrateRoot(host, page, { onRecoverableError: error => recovered.push(error) }); });
+    await act(async () => { host.querySelector('button')!.click(); });
+    expect([...host.querySelectorAll('[role="region"]')]).toEqual(regions);
+    expect(clicks).toBe(1);
+    expect(recovered).toEqual([]);
+  } finally { if (root) await act(async () => { root!.unmount(); }); host.remove(); }
+  expect(() => renderToStaticMarkup(<THeaderSection position="left" row={0} />)).toThrow('row');
+});
+
 // 公開入口の4部品を組み立て、属性・3領域・操作名と通常ボタンの意味をSSRでも保持する。
 test('Reactヘッダーは3領域とネイティブ属性を保持し、通常の操作をトグルにしない', () => {
   const html = renderToStaticMarkup(<THeader id="app-header" className="custom" scrollLabel="予定の操作">

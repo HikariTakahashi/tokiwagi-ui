@@ -1,8 +1,11 @@
 ---
 import type { THeaderSectionProps } from './THeaderSectionProps';
 import { resolveHeaderSectionPosition } from '../lib/header';
+import { resolveHeaderRow } from '../lib/header-rows';
 interface Props extends THeaderSectionProps {}
-const { position, class: className, ...attributes } = Astro.props;
+const { position, row, class: className, ...attributes } = Astro.props;
 const resolvedPosition = resolveHeaderSectionPosition(position);
+const { base, sm, lg } = resolveHeaderRow(row);
 ---
-<div {...attributes} class:list={['tkw-header-section', className]} data-position={resolvedPosition}><slot /></div>
+<div {...attributes} class:list={['tkw-header-section', className]} data-position={resolvedPosition}
+  data-tkw-header-rows={row === undefined ? undefined : [base, sm, lg].join(',')}><slot /></div>
