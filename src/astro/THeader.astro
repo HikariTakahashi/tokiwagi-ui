@@ -1,15 +1,23 @@
 ---
 import type { THeaderProps } from './THeaderProps';
+import { astroHeaderMarkup } from '../lib/astro-header-markup';
 import { headerBackgroundState } from '../lib/header-background';
+import { headerRowLabel } from '../lib/header-rows';
+import AstroHeaderRowsController from './internal/AstroHeaderRowsController.astro';
 interface Props extends THeaderProps {}
-const { scrollLabel = 'ヘッダー操作', class: className, backgroundColor, style, ...attributes } = Astro.props;
+const { rowLabels, scrollLabel, class: className, backgroundColor, style, ...attributes } = Astro.props;
+const { rows, resources, responsive } = astroHeaderMarkup(await Astro.slots.render('default') ?? '');
 const background = headerBackgroundState(backgroundColor);
 const backgroundStyle = typeof style === 'string'
   ? Object.entries(background.style).map(([key, value]) => `${key}:${value}`).join(';') + ';' + style
   : { ...background.style, ...style };
 ---
 <header {...attributes} data-background={background.backgroundColor} style={backgroundStyle} class:list={['tkw-header', className]}>
-  <div class="tkw-header__scroll" role="region" aria-label={scrollLabel} tabindex="0">
-    <div class="tkw-header__content"><slot /></div>
-  </div>
+  <Fragment set:html={resources} />
+  {rows.map(({ row, contents }) => (
+    <div class="tkw-header__scroll" data-tkw-header-row={row} role="region" aria-label={headerRowLabel(row, scrollLabel, rowLabels)} tabindex="0">
+      <div class="tkw-header__content"><Fragment set:html={contents.join('')} /></div>
+    </div>
+  ))}
+  {responsive && <AstroHeaderRowsController {scrollLabel} {rowLabels} />}
 </header>

@@ -3,7 +3,7 @@ import { headerPreviewKey, type HeaderPreviewOptions, type AstroHeaderPreviews }
 
 export const headerBackgroundPreviewKey = (backgroundColor: HeaderBackgroundColor = '--tkw-color-neutral-0') => `THeaderBackground:${backgroundColor}`;
 
-/** 実Astro外枠と実Astroの子部品を合成し、背景×状態の直積を収録せずに表示する。 */
+/** 実Astroの見本に背景設定を反映し、背景×状態の直積を収録せずに表示する。 */
 export function astroHeaderPreviewHtml(previews: AstroHeaderPreviews, options: HeaderPreviewOptions): string {
   const html = previews[headerPreviewKey(options)];
   if (!html) throw new Error('Astroヘッダー見本がありません');
@@ -12,9 +12,14 @@ export function astroHeaderPreviewHtml(previews: AstroHeaderPreviews, options: H
   if (!frame) throw new Error('Astroヘッダー背景見本がありません');
   const source = document.createElement('template'); source.innerHTML = html;
   const target = document.createElement('template'); target.innerHTML = frame;
-  const content = source.content.querySelector('.tkw-header__content');
-  const destination = target.content.querySelector('.tkw-header__content');
-  if (!content || !destination) throw new Error('Astroヘッダー見本に内容領域がありません');
-  destination.replaceWith(content);
-  return target.innerHTML;
+  const header = source.content.querySelector('header');
+  const background = target.content.querySelector('header');
+  const color = background?.getAttribute('data-background');
+  const style = background?.getAttribute('style');
+  if (!header || !color || !style) {
+    throw new Error('Astroヘッダー見本に背景設定がありません');
+  }
+  header.setAttribute('data-background', color);
+  header.setAttribute('style', style);
+  return source.innerHTML;
 }

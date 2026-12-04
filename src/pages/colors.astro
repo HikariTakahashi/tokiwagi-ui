@@ -3,6 +3,7 @@ import '../styles/global.css';
 import 'tokiwagi-ui/sidebar.css';
 import '../styles/colors-sidebar.css';
 import 'tokiwagi-ui/header.css';
+import '../styles/astro-page-header.css';
 import 'tokiwagi-ui/card.css';
 import 'tokiwagi-ui/link.css';
 import 'tokiwagi-ui/link-button.css';
@@ -104,7 +105,7 @@ const stateSwatches = variants.map(([suffix, label]) => {
 
 ---
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="tkw-astro-page">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -118,7 +119,7 @@ const stateSwatches = variants.map(([suffix, label]) => {
       <THeaderSection position="left">
         <a class="brand-link" href="/" aria-label="Tokiwagi UI ホーム"><TBrand /></a>
       </THeaderSection>
-      <THeaderSection position="right">
+      <THeaderSection position="right" row={{ base: 2, lg: 1 }}>
         <nav class="flex" aria-label="サイトナビゲーション">
           <THeaderLink href="/#foundations"><TText inherit tone="inherit" style="white-space: inherit">基盤</TText></THeaderLink>
           <THeaderLink href="/colors/" aria-current="page"><TText inherit tone="inherit" style="white-space: inherit">カラー</TText></THeaderLink>
@@ -290,7 +291,7 @@ const stateSwatches = variants.map(([suffix, label]) => {
     background: var(--tkw-color-neutral-50);
     color: var(--tkw-color-neutral-900);
     color-scheme: light;
-    scroll-padding-top: 52px;
+    scroll-padding-top: calc(var(--tkw-page-header-height) + 16px);
   }
   * { box-sizing: border-box; }
   body { margin: 0; line-height: 1.65; }

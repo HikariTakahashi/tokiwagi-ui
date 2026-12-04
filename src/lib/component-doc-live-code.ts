@@ -4,6 +4,7 @@ import { buttonSizes } from './button-size';
 import { buttonTones } from './button';
 import { docExampleStyleImports, LiveCodeError, maxLiveCodeLength } from './component-doc-code';
 import type { DocFramework, DocPreviewTag } from './component-doc-examples';
+import { resolveHeaderRow, type HeaderRowLabels, type HeaderSectionRow } from './header-rows';
 
 type Statement = ReturnType<typeof parse>['program']['body'][number];
 type Expression = Extract<Statement, { type: 'ExpressionStatement' }>['expression'];
@@ -11,7 +12,7 @@ type JSXElement = Extract<Expression, { type: 'JSXElement' }>;
 type JSXFragment = Extract<Expression, { type: 'JSXFragment' }>;
 type Literal = string | number | boolean;
 type Option = { value: string; label: string; disabled?: boolean; description?: string };
-type Property = Literal | Option[];
+type Property = Literal | Option[] | HeaderSectionRow | HeaderRowLabels;
 
 export interface LiveDocNode {
   tag: DocPreviewTag;
@@ -20,7 +21,7 @@ export interface LiveDocNode {
   offset: number;
 }
 
-type Rule = 'string' | 'number' | 'boolean' | 'href' | 'options' | readonly string[];
+type Rule = 'string' | 'number' | 'boolean' | 'href' | 'options' | 'header-row' | 'header-row-labels' | readonly string[];
 
 const name: Record<string, Rule> = { label: 'string', 'aria-label': 'string' };
 const leadingTrailing: Record<string, Rule> = { leadingIcon: 'string', trailingIcon: 'string' };
@@ -50,8 +51,8 @@ const rules = {
   TCard: { size: 'string', variant: 'string', as: 'string' },
   TCardHeader: {}, TCardTitle: { as: 'string' }, TCardDescription: {}, TCardBody: {}, TCardFooter: {}, TCardMedia: {},
   TCardActionArea: { href: 'href', 'aria-label': 'string' },
-  THeader: { backgroundColor: 'string', scrollLabel: 'string' },
-  THeaderSection: { position: 'string' },
+  THeader: { backgroundColor: 'string', scrollLabel: 'string', rowLabels: 'header-row-labels' },
+  THeaderSection: { position: 'string', row: 'header-row' },
   THeaderButton: { ...headerItem, selected: 'boolean', disabled: 'boolean' },
   THeaderLink: { ...headerItem, href: 'href', 'aria-current': 'string' },
   THeaderButtonGroup: { 'aria-label': 'string' },
@@ -94,11 +95,51 @@ function readOptions(expression: Expression, offset: number): Option[] {
   });
 }
 
+function readHeaderRowProperty(rule: 'header-row' | 'header-row-labels', input: Literal | Expression, offset: number) {
+  if (rule === 'header-row' && (typeof input !== 'object' || input.type !== 'ObjectExpression')) {
+    const value = typeof input === 'object' ? readLiteral(input, offset) : input;
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+      return stop('rowには正の整数を指定してください。', offset);
+    }
+    return value;
+  }
+  if (typeof input !== 'object' || input.type !== 'ObjectExpression') {
+    return stop('段の設定をオブジェクトで指定してください。', offset);
+  }
+  const values: Record<string, Literal> = Object.create(null);
+  for (const property of input.properties) {
+    if (property.type !== 'ObjectProperty' || property.computed || property.value.type === 'AssignmentPattern') {
+      return stop('段の設定値を直接指定してください。', offset);
+    }
+    const key = property.key.type === 'Identifier' ? property.key.name
+      : property.key.type === 'StringLiteral' || property.key.type === 'NumericLiteral' ? String(property.key.value) : '';
+    if (!key || Object.hasOwn(values, key)) return stop('段の設定名を確認してください。', offset);
+    values[key] = readLiteral(property.value as Expression, offset);
+  }
+  if (rule === 'header-row-labels') {
+    if (Object.entries(values).some(([key, value]) => !/^[1-9]\d*$/.test(key) || !Number.isSafeInteger(Number(key))
+      || typeof value !== 'string' || !value.trim())) {
+      return stop('rowLabelsには段番号と名前を指定してください。', offset);
+    }
+    return values as HeaderRowLabels;
+  }
+  try {
+    resolveHeaderRow(values);
+  } catch {
+    return stop('rowにはbase・sm・lgの段番号を正の整数で指定してください。', offset);
+  }
+  return values as HeaderSectionRow;
+}
+
 function assign(node: LiveDocNode, name: string, input: Literal | Expression, offset: number) {
   const allowed: Record<string, Rule> = rules[node.tag];
   if (!Object.hasOwn(allowed, name)) return stop(node.tag + ' の ' + name + ' は編集欄で使えません。', offset);
   if (Object.hasOwn(node.props, name)) return stop(name + ' が重複しています。', offset);
   const rule = allowed[name]!;
+  if (rule === 'header-row' || rule === 'header-row-labels') {
+    node.props[name] = readHeaderRowProperty(rule, input, offset);
+    return;
+  }
   if (rule === 'options') {
     if (typeof input !== 'object') return stop('options には選択肢の配列を指定してください。', offset);
     node.props[name] = readOptions(input, offset);

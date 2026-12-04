@@ -15,7 +15,7 @@ import type { AstroIconPreviews } from './components/astro-preview';
 import { encodeStoryText, decodeStoryText, savedStoryText } from './story-text-args';
 
 // 実Astro部品の生成結果とReact合成例を照合し、リンクを含むControlsの全条件を静的Storybookへ収録する。
-test('Astroのヘッダー見本はリンク256条件・既存291条件と背景93条件を収録する', async () => {
+test('Astroのヘッダー見本は各段数・操作状態・背景色を収録する', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'tkw-header-test-'));
   const window = new Window();
   try {
@@ -26,7 +26,7 @@ test('Astroのヘッダー見本はリンク256条件・既存291条件と背景
     const error = await new Response(process.stderr).text();
     expect(await process.exited, error).toBe(0);
     const previews = JSON.parse(await readFile(output, 'utf8')) as AstroHeaderPreviews;
-    expect(Object.keys(previews)).toHaveLength(640);
+    expect(Object.keys(previews)).toHaveLength(736);
     const previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
     Object.defineProperty(globalThis, 'document', { configurable: true, value: window.document });
     try {
@@ -38,6 +38,17 @@ test('Astroのヘッダー見本はリンク256条件・既存291条件と背景
         expect(astro.querySelector('header')?.getAttribute('style')?.replaceAll(' ', '')).toBe(react.querySelector('header')?.getAttribute('style')?.replaceAll(' ', ''));
         expect(astro.textContent?.replace(/\s/g, '')).toBe(react.textContent?.replace(/\s/g, ''));
         expect(astro.querySelectorAll('button').length).toBe(react.querySelectorAll('button').length);
+      }
+      const labels = (root: InstanceType<typeof window.HTMLElement>) => Array.from(root.querySelectorAll('header > [role="region"]'),
+        region => region.getAttribute('aria-label'));
+      for (const rowCount of [2, 3] as const) {
+        const options = { component: 'THeader' as const, rowCount, backgroundColor: '--tkw-color-secondary-navy' as const,
+          tone: 'neutral' as const, disabled: false };
+        const astro = window.document.createElement('div'); astro.innerHTML = astroHeaderPreviewHtml(previews, options);
+        const react = window.document.createElement('div'); react.innerHTML = renderToStaticMarkup(ReactHeaderPreview(options));
+        expect(labels(astro)).toHaveLength(rowCount);
+        expect(labels(astro)).toEqual(labels(react));
+        expect(astro.querySelector('header')?.getAttribute('data-background')).toBe(options.backgroundColor);
       }
     } finally {
       if (previous) Object.defineProperty(globalThis, 'document', previous); else Reflect.deleteProperty(globalThis, 'document');

@@ -1,0 +1,23 @@
+.tkw-header__scroll + .tkw-header__scroll {
+  margin-block-start: 1px;
+  box-shadow: 0 -1px 0 var(--tkw-color-neutral-200);
+}
+.tkw-header__scroll {
+  height: 36px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* Reserve all 36px for controls; retain native scrolling and keyboard access. */
+  scrollbar-width: none;
+}
+.tkw-header__scroll::-webkit-scrollbar { display: none; }
+.tkw-header__scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.tkw-header__content {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  height: 36px;
+}

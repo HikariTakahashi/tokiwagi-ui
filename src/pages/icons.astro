@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/icons-page.css';
 import 'tokiwagi-ui/button.css';
 import 'tokiwagi-ui/header.css';
+import '../styles/astro-page-header.css';
 import 'tokiwagi-ui/link.css';
 import 'tokiwagi-ui/select.css';
 import 'tokiwagi-ui/sidebar.css';
@@ -17,7 +18,7 @@ const categories = [['all', 'すべて'], ...iconCategories] as const;
 const sizeOptions = iconSizes.map(size => ({ value: String(size), label: `${size} px` }));
 ---
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="tkw-astro-page">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,7 +30,7 @@ const sizeOptions = iconSizes.map(size => ({ value: String(size), label: `${size
     <TLink class="icons-skip-link" href="#main">本文へスキップ</TLink>
     <THeader class="sticky top-0 z-10" scrollLabel="サイトヘッダーナビゲーション">
       <THeaderSection position="left"><a class="icons-brand-link" href="/" aria-label="Tokiwagi UI ホーム"><TBrand /></a></THeaderSection>
-      <THeaderSection position="right">
+      <THeaderSection position="right" row={{ base: 2, lg: 1 }}>
         <nav class="flex" aria-label="サイトナビゲーション">
           <THeaderLink href="/">概要</THeaderLink>
           <THeaderLink href="/colors/">カラー</THeaderLink>

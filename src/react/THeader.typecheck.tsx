@@ -28,6 +28,15 @@ const oldHeader: THeaderProps = { start: '左', end: '右' };
 void [section, missingSectionPosition, invalidSectionPosition, oldHeader];
 
 import { headerBackgroundColors, type HeaderBackgroundColor } from 'tokiwagi-ui/react';
+import type { ResponsiveHeaderRow } from 'tokiwagi-ui/react';
+const responsiveRow: ResponsiveHeaderRow = { base: 2, lg: 1 };
+const rows = <THeader rowLabels={{ 2: '共有' }}><THeaderSection position="left" row={responsiveRow}>予定</THeaderSection></THeader>;
+// @ts-expect-error レスポンシブ指定にはbaseが必要。
+const invalidRow = <THeaderSection position="left" row={{ lg: 1 }} />;
+// @ts-expect-error 段番号は数値で指定する。
+const stringRow = <THeaderSection position="left" row="2" />;
+void [rows, invalidRow, stringRow];
+
 const backgroundColor: HeaderBackgroundColor = '--tkw-color-secondary-navy';
 const coloredHeader: THeaderProps = { backgroundColor };
 // @ts-expect-error 任意の色や未定義トークンは指定できない。

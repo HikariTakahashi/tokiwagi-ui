@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test';
 import { Window } from 'happy-dom';
+import { useState } from 'react';
 import { renderToString, renderToStaticMarkup } from 'react-dom/server';
 import { act } from './test-act';
 import { THeader, THeaderSection, THeaderButton, THeaderLink, TIcon, THeaderButtonGroup, headerTones, type THeaderButtonProps, type THeaderSectionProps, type HeaderSectionPosition } from 'tokiwagi-ui/react';
@@ -115,6 +116,59 @@ afterAll(async () => {
   for (const [key, descriptor] of globals) {
     if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
   }
+});
+
+// SSRのbase順でhydrateし、段が変わっても操作中の同じDOMと子の状態を保つ。
+test('Reactヘッダーは幅に応じて段を移し、入力値と状態を保持する', async () => {
+  function Editor() {
+    const [count, setCount] = useState(0);
+    return <><input defaultValue="予定" /><THeaderButton onClick={() => setCount(count + 1)}>{count}</THeaderButton></>;
+  }
+  const page = <THeader rowLabels={{ 1: 'アプリの操作', 3: '予定調整の操作' }}>
+    <THeaderSection row={{ base: 3, sm: 2, lg: 1 }} position="right" id="editor"><Editor /></THeaderSection>
+    <THeaderSection position="right" id="settings">設定</THeaderSection>
+    <THeaderSection position="left" id="brand">共有</THeaderSection>
+    <THeaderSection row={3} position="center" id="candidates">候補</THeaderSection>
+  </THeader>;
+  const width = window.innerWidth;
+  window.happyDOM.setViewport({ width: 390 });
+  const host = document.createElement('div');
+  host.innerHTML = renderToString(page);
+  document.body.append(host);
+  expect([...host.querySelectorAll('.tkw-header-section')].map(section => section.id)).toEqual(['brand', 'settings', 'candidates', 'editor']);
+  expect(host.querySelectorAll('.tkw-header__row-break')).toHaveLength(1);
+  const input = host.querySelector('input')!;
+  const button = host.querySelector('button')!;
+  const recovered: unknown[] = [];
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  try {
+    await act(async () => { root = hydrateRoot(host, page, { onRecoverableError: error => recovered.push(error) }); });
+    const shadow = host.querySelector('.tkw-header__sections')!.shadowRoot!;
+    const placement = (row: number) => [...shadow.querySelectorAll(`[data-tkw-header-row="${row}"] slot`)]
+      .map(slot => (slot as HTMLSlotElement).assignedElements()[0]?.firstElementChild?.id);
+    expect([...shadow.querySelectorAll('[role="region"][tabindex="0"]')].map(region => region.getAttribute('aria-label')))
+      .toEqual(['アプリの操作', '予定調整の操作']);
+    expect(placement(3)).toEqual(['candidates', 'editor']);
+    await act(async () => { button.click(); });
+    input.value = '入力中';
+    input.focus();
+    for (const [width, row] of [[640, 2], [1024, 1], [390, 3]] as const) {
+      await act(async () => { window.happyDOM.setViewport({ width }); });
+      expect(placement(row)).toContain('editor');
+      if (row === 1) expect(placement(1)).toEqual(['brand', 'editor', 'settings']);
+      expect(host.querySelector('input')).toBe(input);
+      expect(host.querySelector('button')).toBe(button);
+      expect(input.value).toBe('入力中');
+      expect(document.activeElement).toBe(input);
+      expect(button.textContent).toBe('1');
+    }
+    expect(recovered).toEqual([]);
+  } finally {
+    if (root) await act(async () => { root!.unmount(); });
+    window.happyDOM.setViewport({ width });
+    host.remove();
+  }
+  expect(() => renderToStaticMarkup(<THeaderSection position="left" row={0} />)).toThrow('row');
 });
 
 // 公開入口の4部品を組み立て、属性・3領域・操作名と通常ボタンの意味をSSRでも保持する。
