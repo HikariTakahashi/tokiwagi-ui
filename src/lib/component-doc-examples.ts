@@ -5,6 +5,7 @@ import { checkboxTones } from './checkbox';
 import type { ComponentDocName } from './component-docs';
 import { docExampleStyleImports } from './component-doc-code';
 import { headerSectionPositions, headerTones } from './header';
+import type { HeaderRowLabels, HeaderSectionRow, ResponsiveHeaderRow } from './header-rows';
 import { linkTones } from './link';
 import { linkSizes } from './link-size';
 import { radioTones, radioOrientations } from './radio';
@@ -16,7 +17,7 @@ import { textSizes, textTones } from './text';
 type CardPart = 'TCardHeader' | 'TCardTitle' | 'TCardDescription' | 'TCardBody' | 'TCardFooter' | 'TCardMedia' | 'TCardActionArea';
 export type DocPreviewTag = ComponentDocName | CardPart;
 type Option = { value: string; label: string };
-type Attribute = string | number | boolean | readonly Option[];
+type Attribute = string | number | boolean | readonly Option[] | ResponsiveHeaderRow | HeaderRowLabels;
 
 export interface DocNode {
   tag: DocPreviewTag;
@@ -80,12 +81,19 @@ const card = (props: DocNode['props'] = {}) => part('TCard', props, [
   ]),
 ]);
 const cardStyles = cardVariants.map(variant => sample(variant, card({ variant })));
-const headerSection = (position: 'left' | 'center' | 'right', children: DocNode['children']) =>
-  part('THeaderSection', { position }, children);
+const headerSection = (position: 'left' | 'center' | 'right', children: DocNode['children'], row?: HeaderSectionRow) =>
+  part('THeaderSection', row === undefined ? { position } : { position, row }, children);
 const header = (children: DocNode[], props: DocNode['props'] = {}) => part('THeader', props, children);
 const headerControl = (name: string, props: DocNode['props'] = {}) => part('THeaderButton', props, name);
 const headerLink = (props: DocNode['props'] = {}) => part('THeaderLink', { href: '/colors/', ...props }, 'カラー');
 const headerPreview = (item: DocNode) => header([headerSection('left', [item])]);
+const calendarHeader = (row: HeaderSectionRow) => header([
+  headerSection('left', 'プロジェクト'),
+  headerSection('center', '2026年12月', row),
+  headerSection('right', [part('THeaderButtonGroup', { 'aria-label': '表示形式' }, [
+    headerControl('年'), headerControl('月', { selected: true }), headerControl('週'),
+  ])], row),
+], { rowLabels: { 1: 'アプリの操作', 2: 'カレンダーの操作' } });
 const sidebar = (side: 'left' | 'right', children: DocNode['children'], props: DocNode['props'] = {}) =>
   part('TSidebar', { side, width: 128, ...props }, children);
 const main = (label = '作業エリア') => part('TSidebarMain', {}, label);
@@ -223,6 +231,10 @@ export const componentDocExamples: Record<ComponentDocName, ComponentExamples> =
     sample('タイトルと操作', header([headerSection('left', 'プロジェクト'), headerSection('right', [headerControl('設定')])])),
     sample('中央にタイトル', header([headerSection('center', 'スケジュール')])),
   ), examples: [
+    example('複数段の配置', [
+      sample('固定の2段', calendarHeader(2)),
+      sample('1024px以上で1段', calendarHeader({ base: 2, lg: 1 })),
+    ]),
     example('領域の配置', [
       sample('左右', header([headerSection('left', 'プロジェクト'), headerSection('right', [headerControl('設定')])])),
       sample('中央', header([headerSection('center', 'スケジュール')])),
@@ -234,6 +246,7 @@ export const componentDocExamples: Record<ComponentDocName, ComponentExamples> =
     sample({ left: '左', center: '中央', right: '右' }[position], header([headerSection(position, 'プロジェクト')])),
   )), examples: [
     choices('領域の配置', headerSectionPositions, position => header([headerSection(position, 'プロジェクト')])),
+    example('段の切り替え', [sample('幅に応じて配置', calendarHeader({ base: 2, lg: 1 }))]),
   ] },
   THeaderButton: { css: 'header', basic: basicExample(
     sample('テキストのみ', headerPreview(headerControl('予定'))),

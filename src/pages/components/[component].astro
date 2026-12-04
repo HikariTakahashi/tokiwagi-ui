@@ -7,6 +7,7 @@ import 'tokiwagi-ui/button.css';
 import 'tokiwagi-ui/card.css';
 import 'tokiwagi-ui/checkbox.css';
 import 'tokiwagi-ui/header.css';
+import '../../styles/astro-page-header.css';
 import 'tokiwagi-ui/link.css';
 import 'tokiwagi-ui/link-button.css';
 import 'tokiwagi-ui/radio.css';
@@ -49,7 +50,7 @@ const storybook = 'http://localhost:6006/';
 const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
 ---
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="tkw-astro-page">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,7 +64,7 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
       <THeaderSection position="left">
         <a class="component-doc-brand" href="/" aria-label="Tokiwagi UI ホーム"><TBrand /></a>
       </THeaderSection>
-      <THeaderSection position="right">
+      <THeaderSection position="right" row={{ base: 2, lg: 1 }}>
         <nav class="flex" aria-label="サイトナビゲーション">
           <THeaderLink href="/">概要</THeaderLink>
           <THeaderLink href="/colors/">カラー</THeaderLink>
@@ -156,6 +157,29 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
             </section>
           );
         })}
+
+        {name === 'THeader' && (
+          <section class="component-doc-section" aria-labelledby="header-row-migration-title">
+            <h2 id="header-row-migration-title">段の指定と移行</h2>
+            <p>
+              各 <code>THeaderSection</code> を <code>THeader</code> の直下に置きます。
+              <code>row</code> を省略すると1段目です。<code>row={'{2}'}</code> を指定すると固定の2段目です。
+              <code>position</code> で各段の左・中央・右を指定します。
+            </p>
+            <p>
+              <code>row={'{{ base: 2, sm: 3, lg: 1 }}'}</code> は640px未満で2段目、640px以上1024px未満で3段目、1024px以上で1段目に配置します。
+              省略した段階は直前の設定を引き継ぎます。空いた段は詰め、幅が足りない段だけを横スクロールできます。
+            </p>
+            <p>
+              <code>layout="rows"</code> と <code>THeaderRow</code> を使った構成は、各セクションの <code>row</code> に段番号を移します。
+              段のスクロール領域名は <code>THeader</code> の <code>rowLabels</code> に段番号ごとに指定できます。
+            </p>
+            <p>
+              Astroの初期HTMLは <code>base</code> の段を表示します。
+              ブラウザーが画面幅を判定すると、表示段とTabの移動順が切り替わります。
+            </p>
+          </section>
+        )}
 
         <section class="component-doc-section component-doc-accessibility" id="accessibility" aria-labelledby="accessibility-title" tabindex="-1">
           <h2 id="accessibility-title">アクセシビリティ</h2>

@@ -1,0 +1,15 @@
+---
+import * as components from 'tokiwagi-ui/astro';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import type { HeaderPreviewNode } from '../header-preview';
+import HeaderPreviewPart from './HeaderPreviewNode.astro';
+
+interface Props {
+  node: HeaderPreviewNode;
+}
+
+const { tag, props: { className, ...props }, children } = Astro.props.node;
+const Element = (tag === 'a' || tag === 'span' ? tag : components[tag]) as AstroComponentFactory;
+const attributes = className === undefined ? props : { ...props, class: className };
+---
+<Element {...attributes}>{children?.map(child => typeof child === 'string' ? child : <HeaderPreviewPart node={child} />)}</Element>

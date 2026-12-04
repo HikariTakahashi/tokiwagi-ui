@@ -3,6 +3,7 @@ import '../styles/global.css';
 import 'tokiwagi-ui/card.css';
 import '../styles/home-collections.css';
 import 'tokiwagi-ui/header.css';
+import '../styles/astro-page-header.css';
 import 'tokiwagi-ui/link.css';
 import 'tokiwagi-ui/link-button.css';
 import 'tokiwagi-ui/text.css';
@@ -48,7 +49,7 @@ const homeSections = {
 };
 ---
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="tkw-astro-page">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -62,7 +63,7 @@ const homeSections = {
       <THeaderSection position="left">
         <TBrand />
       </THeaderSection>
-      <THeaderSection position="right">
+      <THeaderSection position="right" row={{ base: 2, lg: 1 }}>
         <nav class="flex" aria-label="ページ内ナビゲーション" data-section-navigation>
           <THeaderLink href="#principles"><TText inherit tone="inherit" style="white-space: inherit">デザインの考え方</TText></THeaderLink>
           {Object.values(homeSections).map(({ id, title }) => (
@@ -129,7 +130,7 @@ const homeSections = {
 <style>
   :root { background: var(--tkw-color-neutral-50); color: var(--tkw-color-neutral-900); color-scheme: light; font-synthesis: none; }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 36px; }
+  html { scroll-behavior: smooth; scroll-padding-top: var(--tkw-page-header-height); }
   body { margin: 0; }
   .home-header :global(.tkw-header__content) {
     box-sizing: border-box;

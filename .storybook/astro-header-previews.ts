@@ -19,8 +19,9 @@ async function generate(): Promise<AstroHeaderPreviews> {
   } finally { await rm(directory, { recursive: true, force: true }); }
 }
 export function astroHeaderPreviewsPlugin(): Plugin {
-  const dependencies = ['scripts/render-astro-header-previews.ts', 'src/stories/fixtures/HeaderPreview.astro',
+  const dependencies = ['scripts/render-astro-header-previews.ts', 'src/stories/fixtures/HeaderPreview.astro', 'src/stories/fixtures/HeaderPreviewNode.astro',
     'src/stories/header-preview.ts', 'src/stories/astro-header-preview.ts', 'src/lib/header-link.ts', 'src/lib/header-background.ts', 'src/lib/palette.ts',
+    'src/lib/header-rows.ts', 'src/lib/astro-header-markup.ts', 'src/lib/astro-header-rows.ts', 'src/astro/internal/AstroHeaderRowsController.astro',
     ...['colors', 'secondary', 'semantic', 'neutrals'].map(name => `tokens/${name}.css`), 'src/lib/header.ts', 'src/lib/icon-sources.ts', 'src/lib/icon-assets.ts',
     'src/astro/index.ts', 'src/astro/TIcon.astro', 'src/astro/TIconProps.ts',
     ...['THeader', 'THeaderButton', 'THeaderLink', 'THeaderButtonGroup', 'THeaderSection'].flatMap(name => [`src/astro/${name}.astro`, `src/astro/${name}Props.ts`]),

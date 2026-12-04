@@ -1,0 +1,9 @@
+.tkw-astro-page {
+  --tkw-page-header-height: 73px;
+}
+
+@media (min-width: 1024px) {
+  .tkw-astro-page {
+    --tkw-page-header-height: 36px;
+  }
+}

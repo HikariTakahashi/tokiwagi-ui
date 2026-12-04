@@ -18,7 +18,7 @@
 .icons-total > span:last-child { padding-block-start: 10px; color: var(--tkw-color-neutral-600); font-size: .75rem; letter-spacing: .2em; }
 .icons-mobile-break { display: none; }
 .icons-layout { align-items: flex-start; border-block-start: 1px solid var(--tkw-color-neutral-200); }
-.icons-sidebar { position: sticky; top: 52px; padding-block: 32px; border-inline-end: 1px solid var(--tkw-color-neutral-200); transition: none; }
+.icons-sidebar { position: sticky; top: calc(var(--tkw-page-header-height) + 16px); padding-block: 32px; border-inline-end: 1px solid var(--tkw-color-neutral-200); transition: none; }
 .icons-sidebar > .tkw-sidebar-surface { background: transparent; border: 0; border-radius: 0; }
 .icons-sidebar .tkw-sidebar-body { padding: 0 20px 0 0; }
 .icons-categories { display: flex; flex-direction: column; gap: 4px; margin-block-start: 16px; }

@@ -45,6 +45,9 @@ test('構文エラーと対応範囲外の設定を位置付きで拒否する',
     ['vue', '<TButton @click="save()">保存</TButton>', 'v-bind'],
     ['astro', '<TLink href="javascript:example">リンク</TLink>', 'サイト内'],
     ['astro', '<TLink href="//example.invalid">リンク</TLink>', 'サイト内'],
+    ['astro', '<THeaderSection position="left" row={{ lg: 2 }} />', 'rowにはbase'],
+    ['react', '<THeaderSection position="left" row={{ base: getRow() }} />', '直接指定'],
+    ['vue', '<THeader :row-labels="{ 0: \'操作\' }" />', 'rowLabels'],
   ] as const;
   for (const [kind, source, message] of invalid) {
     try {
