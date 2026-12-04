@@ -4,7 +4,7 @@ import { astroHeaderPlacement } from './astro-header-rows';
 
 /** Astroのslotを一度だけ描画し、直接のセクションを並べる。子のHTMLは元の文字列を使う。 */
 export function astroHeaderMarkup(html: string) {
-  if (!html.includes('data-tkw-header-rows=')) return { rows: [{ row: 1, contents: [html] }], resources: '', responsive: false };
+  if (!html.includes('tkw-header-section')) return { rows: [{ row: 1, contents: [html] }], resources: '', responsive: false };
   const children: HtmlNode[] = (parse(html) as DocumentNode).children;
   const resources: string[] = [];
   const entries = children.flatMap((node, order) => {

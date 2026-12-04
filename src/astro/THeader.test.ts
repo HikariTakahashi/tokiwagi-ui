@@ -15,6 +15,21 @@ plugin({ name: 'astro-header-test', setup(build) {
 const { THeader, THeaderSection, THeaderButton, THeaderLink, THeaderButtonGroup, TIcon } = await import('tokiwagi-ui/astro');
 const container = await experimental_AstroContainer.create();
 
+// rowを省略した場合も、同じ段の表示とフォーカス順を左・中央・右に揃える。
+test('Astroヘッダーはrowの省略とrowが1のときに同じ位置順で描画する', async () => {
+  const window = new Window();
+  try {
+    for (const row of [undefined, 1]) {
+      const sections = await Promise.all(['right', 'center', 'left'].map(position =>
+        container.renderToString(THeaderSection, { props: { position, row }, slots: { default: position } })));
+      window.document.body.innerHTML = await container.renderToString(THeader, { slots: { default: sections.join('') } });
+      const regions = [...window.document.querySelectorAll('[role="region"]')];
+      expect(regions).toHaveLength(1);
+      expect([...regions[0]!.querySelectorAll('[data-position]')].map(section => section.textContent)).toEqual(['left', 'center', 'right']);
+    }
+  } finally { await window.happyDOM.close(); }
+});
+
 // SSRではbaseの配置を使い、空段を省いたHTMLとブラウザーで使う段の情報を出力する。
 test('Astroヘッダーはrowで段をまとめ、セクションの属性と元のHTMLを保持する', async () => {
   const window = new Window();
