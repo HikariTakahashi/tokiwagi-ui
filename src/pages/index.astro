@@ -15,6 +15,7 @@ import HomeIconGallery from '../components/HomeIconGallery.astro';
 import HomeSectionIntro from '../components/HomeSectionIntro.astro';
 import { homeIconLimit, homeIcons } from '../lib/home-icons';
 import { colors, neutrals, secondaryColors, semanticColors, suffixes } from '../lib/palette';
+import { isPublishedSite, sitePath, storybookHome } from '../lib/site-links';
 
 const colorTokenCount = (colors.length + secondaryColors.length + semanticColors.length) * suffixes.length + neutrals.length;
 const homeSections = {
@@ -24,7 +25,7 @@ const homeSections = {
     label: '02 / COMPONENTS',
     title: 'コンポーネント',
     description: 'ボタンや入力欄を試し、Astro・React・Vue の作例とコードを確認できます。',
-    href: '/components/',
+    href: sitePath('/components/'),
     linkLabel: 'コンポーネント資料を見る',
   },
   colors: {
@@ -34,7 +35,7 @@ const homeSections = {
     labelId: 'foundations',
     title: 'カラー',
     description: '役割に合う色を選び、背景と文字の組み合わせを確認できます。',
-    href: '/colors/',
+    href: sitePath('/colors/'),
     linkLabel: 'カラー一覧を見る',
   },
   icons: {
@@ -43,7 +44,7 @@ const homeSections = {
     label: '04 / ICONS',
     title: 'アイコン',
     description: '図柄を公開名や別名で探し、用途を確認できます。',
-    href: '/icons/',
+    href: sitePath('/icons/'),
     linkLabel: 'アイコン一覧を見る',
   },
 };
@@ -69,7 +70,7 @@ const homeSections = {
           {Object.values(homeSections).map(({ id, title }) => (
             <THeaderLink href={`#${id}`}><TText inherit tone="inherit" style="white-space: inherit">{title}</TText></THeaderLink>
           ))}
-          <THeaderLink href="http://localhost:6006/" target="_blank" rel="noopener noreferrer"><TText inherit tone="inherit" style="white-space: inherit">Storybook</TText> <span aria-hidden="true"><TText inherit tone="inherit" style="white-space: inherit">↗</TText></span></THeaderLink>
+          <THeaderLink href={storybookHome} target="_blank" rel="noopener noreferrer"><TText inherit tone="inherit" style="white-space: inherit">Storybook</TText> <span aria-hidden="true"><TText inherit tone="inherit" style="white-space: inherit">↗</TText></span></THeaderLink>
         </nav>
       </THeaderSection>
     </THeader>
@@ -81,9 +82,9 @@ const homeSections = {
           <h1 id="hero-title"><TText inherit tone="inherit">変わる毎日に、<br /><em>変わらない使いやすさを。</em></TText></h1>
           <p class="hero-lead"><TText inherit tone="inherit">Tokiwagi UI は、色・アイコン・コンポーネントと、その使い方をそろえるデザインシステムです。<br />ひとつひとつの部品とルールを積み重ね、日々に寄り添う使いやすさを、次の体験へつなぎます。</TText></p>
           <div class="hero-actions">
-            <TLinkButton size="sm" tone="neutral-900" weight="normal" href="http://localhost:6006/" target="_blank" rel="noopener noreferrer" trailingIcon="arrow-top-right"><TText inherit tone="inherit">Storybook で見る</TText></TLinkButton>
+            <TLinkButton size="sm" tone="neutral-900" weight="normal" href={storybookHome} target="_blank" rel="noopener noreferrer" trailingIcon="arrow-top-right"><TText inherit tone="inherit">Storybook で見る</TText></TLinkButton>
           </div>
-          <p class="local-note"><TText inherit tone="inherit">ローカルで <code>bun run storybook</code> を起動すると閲覧できます。</TText></p>
+          {!isPublishedSite && <p class="local-note"><TText inherit tone="inherit">ローカルで <code>bun run storybook</code> を起動すると閲覧できます。</TText></p>}
         </div>
         <HomeHeroShowcase />
       </section>
@@ -115,7 +116,7 @@ const homeSections = {
         <HomeIconGallery />
       </section>
 
-      <section class="closing section-shell" id="next-steps" aria-labelledby="closing-title"><div><span class="section-kicker"><TText inherit tone="inherit">START BUILDING</TText></span><h2 id="closing-title"><TText inherit tone="inherit">同じルールから、<br />新しい画面へ。</TText></h2></div><div><p><TText inherit tone="inherit">Storybook を開き、色と用途を確かめながら実装を進めます。</TText></p><TLinkButton size="sm" tone="neutral-900" weight="normal" href="http://localhost:6006/" target="_blank" rel="noopener noreferrer" trailingIcon="arrow-top-right"><TText inherit tone="inherit">Storybook を開く</TText></TLinkButton></div></section>
+      <section class="closing section-shell" id="next-steps" aria-labelledby="closing-title"><div><span class="section-kicker"><TText inherit tone="inherit">START BUILDING</TText></span><h2 id="closing-title"><TText inherit tone="inherit">同じルールから、<br />新しい画面へ。</TText></h2></div><div><p><TText inherit tone="inherit">Storybook を開き、色と用途を確かめながら実装を進めます。</TText></p><TLinkButton size="sm" tone="neutral-900" weight="normal" href={storybookHome} target="_blank" rel="noopener noreferrer" trailingIcon="arrow-top-right"><TText inherit tone="inherit">Storybook を開く</TText></TLinkButton></div></section>
     </main>
     <footer><a class="brand" href="#top" aria-label="Tokiwagi UI ホーム"><TBrand /></a><span><TText inherit tone="inherit">Color with purpose, meaning with clarity.</TText></span><TLink href="#top"><TText inherit tone="inherit">ページの先頭へ <span aria-hidden="true">↑</span></TText></TLink></footer>
   </body>

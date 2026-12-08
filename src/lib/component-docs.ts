@@ -1,3 +1,5 @@
+import { sitePath } from './site-links';
+
 export const componentDocGroups = [
   {
     title: '操作・入力',
@@ -18,5 +20,5 @@ export type ComponentDocName = typeof componentDocGroups[number]['names'][number
 export const componentDocNames: readonly ComponentDocName[] = componentDocGroups.flatMap(({ names }) => [...names]);
 
 export function componentDocUrl(name: ComponentDocName) {
-  return '/components/' + name.toLowerCase() + '/';
+  return sitePath('/components/' + name.toLowerCase() + '/');
 }
