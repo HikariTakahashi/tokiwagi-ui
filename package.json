@@ -38,6 +38,7 @@
     "dev": "bun --bun astro dev",
     "dev:all": "ASTRO_DEV_BACKGROUND=0 bun run --parallel dev storybook",
     "build": "bun --bun astro build",
+    "build:package": "bun scripts/build-npm-package.ts",
     "preview": "bun --bun astro preview",
     "check": "bun --bun astro check",
     "test": "bun test",

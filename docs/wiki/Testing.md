@@ -11,7 +11,26 @@ bun run build
 bun run build:storybook
 ```
 
-Astro の出力は `dist/`、Storybook の出力は `storybook-static/` です。Vue・React・Astro向けの `TIcon` があります。Storybookの「コンポーネント/TIcon・TBrand・TLogo」はbell-offの使用例と同じストーリー形式です。Canvasには見本1つだけを中央表示し、設定は標準Controlsとargsで変更・URL保存します。TIconではReact・Vue・Astroを切り替えても公開名・サイズ・色を保持します。詳細説明のAstro側への移設は別作業です。npm配布と既存Nuxt画面の置き換えは未実施です。GitHubリポジトリ自体はPublicです。公開URLと更新手順は [Setup](Setup#github-pagesでの公開) を参照してください。
+Astro の出力は `dist/`、Storybook の出力は `storybook-static/` です。Vue・React・Astro向けの `TIcon` があります。Storybookの「コンポーネント/TIcon・TBrand・TLogo」はbell-offの使用例と同じストーリー形式です。Canvasには見本1つだけを中央表示し、設定は標準Controlsとargsで変更・URL保存します。TIconではReact・Vue・Astroを切り替えても公開名・サイズ・色を保持します。サイトの公開URLと更新手順は [Setup](Setup#github-pagesでの公開) を参照してください。
+
+## npm ベータ配布物の確認
+
+Bun 1.4.5 と Node.js 22.23.4 を使い、リポジトリのルートで実行します。
+
+```sh
+bun install --frozen-lockfile
+bun run build:package
+npm pack ./.npm-package --dry-run
+package_dir=$(mktemp -d)
+npm pack ./.npm-package --pack-destination "$package_dir"
+tar -tzf "$package_dir/tokiwagi-ui-0.1.0-beta.1.tgz"
+```
+
+`.tgz` の一覧を dry-run と照合します。React・Vue の ESM と型定義、Astro コンポーネント、汎用アイコン、CSS・トークン、`README.md`、`LICENSE`、`src/styles/assets/tcheckbox-check.LICENSE` を確認します。ロゴ・`TLogo`・`TBrand` のファイルと参照、およびサイト・Storybook・テスト・開発設定が含まれていないことも確認します。
+
+リポジトリ外の React・Vue・Astro アプリそれぞれで `npm install <.tgz の絶対パス>` を実行します。[Usage](Usage#npm-ベータ版) の入口と CSS を読み込み、型検査・本番ビルド・ブラウザー表示を確認します。Astro では初回 HTML と `TSlider` などのクライアントスクリプトも確認します。リポジトリ側では `bun run check` と `bun test` を実行します。
+
+公開時は準備 PR のマージ後、`main` から再度ビルドし、検証した同じ `.tgz` を `npm publish <.tgz の絶対パス> --access public --tag beta` で手動公開します。`npm view tokiwagi-ui dist-tags --json` で `beta` が `0.1.0-beta.1` を指し、この版に `latest` が付いていないことを確認します。別のアプリで `npm install tokiwagi-ui@beta` を実行し、公開ページと検証結果を [Issue #225](https://github.com/HikariTakahashi/tokiwagi-ui/issues/225) に記録します。
 
 `check:react-compat` は一時ディレクトリにReact・React DOMの18.0.0、18.3.1、19.0.0、開発依存の19系をそれぞれ導入します。各環境で公開型、テスト用APIの型、全336原本×4サイズのSSR、Happy DOM上の実コンポーネントのハイドレーション、props更新を検証します。依存取得にはネットワーク接続が必要です。通常の `node_modules` と `bun.lock` は変更せず、一時ディレクトリは成功・失敗にかかわらず削除します。各バージョンは既存のCIジョブ `tkw-react-compat` でも同じコマンドで継続検証します。
 

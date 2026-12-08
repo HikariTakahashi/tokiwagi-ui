@@ -14,7 +14,26 @@ React・Vue・Astro向けのコンポーネント、共有カラートークン�
 - Storybookによるカラー・アイコン・コンポーネントの見本と利用ルール。
 - Astroによる紹介ページ。ブランド部品 `TLogo`・`TBrand` も実装済みですが、MIT対象外です。
 
-npm公開・配布用ビルドは未実施です。現状はソースを含むローカルパッケージとして利用します。既存Nuxtアプリへの置き換えは未実施です。
+## npm ベータ版の導入
+
+ベータ版の公開後は、利用するアプリで次のコマンドを実行します。
+
+```sh
+npm install tokiwagi-ui@beta
+```
+
+React 18・19 は `tokiwagi-ui/react`、Vue 3.5 以上（4 未満）は `tokiwagi-ui/vue`、Astro 7.4.13 以上（7 系）は `tokiwagi-ui/astro` から読み込みます。Astro の実行には Node.js 22.23.4 以上が必要です。TypeScript は `moduleResolution: "bundler"` に対応した設定を使います。
+
+```tsx
+import { TButton } from 'tokiwagi-ui/react';
+import 'tokiwagi-ui/button.css';
+
+export function SaveButton() {
+  return <TButton size="sm" leadingIcon="check">保存</TButton>;
+}
+```
+
+Vue・Astro の読み込み例は [npm パッケージの README](packaging/README.md)、公開 API は [Wiki の Usage](https://github.com/HikariTakahashi/tokiwagi-ui/wiki/Usage) を参照してください。ロゴ・`TLogo`・`TBrand` は npm の配布対象外です。
 
 ## 技術スタック
 
