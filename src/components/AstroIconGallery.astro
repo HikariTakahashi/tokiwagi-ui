@@ -3,6 +3,7 @@ import { TButton, TIcon, TLink, TSelect, isIconName } from 'tokiwagi-ui/astro';
 import { iconSizes } from '../lib/icon-assets';
 import { iconCatalog } from '../lib/icon-catalog';
 import { colors, tokenName } from '../lib/palette';
+import { sitePath } from '../lib/site-links';
 
 const sizeOptions = iconSizes.map(size => ({ value: String(size), label: `${size}px` }));
 const colorOptions = [
@@ -38,7 +39,7 @@ const colorOptions = [
       );
     })}
   </ul>
-  <p class="preview-link"><TLink href="/icons/" leadingIcon="search">図柄の用途を調べる</TLink></p>
+  <p class="preview-link"><TLink href={sitePath('/icons/')} leadingIcon="search">図柄の用途を調べる</TLink></p>
 </section>
 
 <script>

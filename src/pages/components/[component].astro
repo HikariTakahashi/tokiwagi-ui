@@ -24,6 +24,7 @@ import { docCodeLanguages, docCodeTheme } from '../../lib/component-doc-code';
 import { componentDocExamples, docExampleCode, docFrameworks } from '../../lib/component-doc-examples';
 import { componentReadmeSection } from '../../lib/component-doc-readme';
 import { componentDocNames, type ComponentDocName } from '../../lib/component-docs';
+import { sitePath, storybookHome } from '../../lib/site-links';
 
 interface Props {
   name: ComponentDocName;
@@ -47,7 +48,6 @@ const sections = [
   ...examples.map((example, index) => ({ heading: 'example-' + (index + 1), example })),
 ];
 const frameworks = { astro: 'Astro', react: 'React', vue: 'Vue' };
-const storybook = 'http://localhost:6006/';
 const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
 ---
 <!doctype html>
@@ -63,14 +63,14 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
     <TLink class="component-doc-skip" href="#main">本文へスキップ</TLink>
     <THeader class="component-doc-header" scrollLabel="サイトヘッダーナビゲーション">
       <THeaderSection position="left">
-        <a class="component-doc-brand" href="/" aria-label="Tokiwagi UI ホーム"><TBrand /></a>
+        <a class="component-doc-brand" href={sitePath('/')} aria-label="Tokiwagi UI ホーム"><TBrand /></a>
       </THeaderSection>
       <THeaderSection position="right" row={{ base: 2, lg: 1 }}>
         <nav class="flex" aria-label="サイトナビゲーション">
-          <THeaderLink href="/">概要</THeaderLink>
-          <THeaderLink href="/colors/">カラー</THeaderLink>
-          <THeaderLink href="/icons/">アイコン</THeaderLink>
-          <THeaderLink href="/components/" aria-current="location">コンポーネント</THeaderLink>
+          <THeaderLink href={sitePath('/')}>概要</THeaderLink>
+          <THeaderLink href={sitePath('/colors/')}>カラー</THeaderLink>
+          <THeaderLink href={sitePath('/icons/')}>アイコン</THeaderLink>
+          <THeaderLink href={sitePath('/components/')} aria-current="location">コンポーネント</THeaderLink>
         </nav>
       </THeaderSection>
     </THeader>
@@ -192,7 +192,7 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
 
         <footer class="component-doc-footer">
           <TLink href={repository + '/tree/main/components/' + name}>利用ルール</TLink>
-          <TLink href={storybook + '?path=/story/components-' + name.toLowerCase() + '--default'} target="_blank" rel="noopener noreferrer">Storybookで試す</TLink>
+          <TLink href={storybookHome + '?path=/story/components-' + name.toLowerCase() + '--default'} target="_blank" rel="noopener noreferrer">Storybookで試す</TLink>
         </footer>
       </main>
     </div>

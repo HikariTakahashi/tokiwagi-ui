@@ -1,4 +1,5 @@
 import { TLogo } from 'tokiwagi-ui/react';
+import { astroHome } from '../../lib/site-links';
 import './logo-preview.css';
 
 /** 公開入口のTLogoを使い、使用ルールの見本も実コンポーネントと揃える。 */
@@ -21,7 +22,7 @@ export function LogoPreview() {
     </div>
     <div className="tkw-logo-link-example">
       <p>名称を併記したホームリンク</p>
-      <a className="tkw-logo-home" href="http://localhost:4321/" target="_blank" rel="noopener noreferrer" aria-label="Tokiwagi UI ホーム（新しいタブで開く）">
+      <a className="tkw-logo-home" href={astroHome} target="_blank" rel="noopener noreferrer" aria-label="Tokiwagi UI ホーム（新しいタブで開く）">
         <TLogo decorative />
         <span>Tokiwagi UI</span><span aria-hidden="true">↗</span>
       </a>

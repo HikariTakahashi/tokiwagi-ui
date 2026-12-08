@@ -1,4 +1,5 @@
 import type { IconSize } from '../astro/TIconProps';
+import { sitePath } from '../lib/site-links';
 
 const previewsBySize = new Map<IconSize, Promise<Map<string, SVGSVGElement>>>();
 
@@ -6,7 +7,7 @@ export function loadSiteIconPreviews(size: IconSize) {
   const cached = previewsBySize.get(size);
   if (cached) return cached;
 
-  const request = fetch(`/components/ticon/previews/${size}/`).then(async response => {
+  const request = fetch(sitePath(`/components/ticon/previews/${size}/`)).then(async response => {
     if (!response.ok) throw new Error('アイコン見本を取得できませんでした');
     const page = new DOMParser().parseFromString(await response.text(), 'text/html');
     const previews = new Map<string, SVGSVGElement>();

@@ -109,7 +109,16 @@ bun run preview          # Astroビルドのプレビュー。URLは起動ログ
 bun run build:storybook  # storybook-static/
 ```
 
-LPのStorybookリンクは現在 `http://localhost:6006/` を指します。静的出力を作ることと外部へホスティングすることは別です。外部公開先は未設定で、今回の文書整備では配信設定を変更しません。作業前に停止していたサーバーを検証用に起動した場合は、確認後に停止してください。
+ローカル用のビルドでは、LPから `http://localhost:6006/` のStorybookにリンクします。作業前に停止していたサーバーを検証用に起動した場合は、確認後に停止してください。
+
+### GitHub Pagesでの公開
+
+- [ランディングページ](https://hikaritakahashi.github.io/tokiwagi-ui/)
+- [Storybook](https://hikaritakahashi.github.io/tokiwagi-ui/storybook/)
+
+初回公開時に、リポジトリの **Settings → Pages** で **Source** に **GitHub Actions** を選択します。`main` が更新されると、**Publish GitHub Pages** が同じコミットから両方をビルドし、Astro の公開ルートと、その配下の `storybook/` に配置します。ビルド時の `PUBLIC_TOKIWAGI_SITE_URL` には Pages から取得した公開 URL が入り、Astro のベースパスと相互リンクに使われます。
+
+失敗時は **Actions → Publish GitHub Pages** で **build** と **deploy** のログを確認します。手動で公開する場合は、同じ画面の **Run workflow** で `main` を指定します。初回はログアウトしたブラウザーで両方の URL を開き、相互リンク、Storybook の作例表示と SVG のダウンロードを確認します。[公開ワークフロー](https://github.com/HikariTakahashi/tokiwagi-ui/actions/workflows/publish-pages.yml)
 
 ## ディレクトリ構成
 

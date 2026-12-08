@@ -2,13 +2,14 @@
 import { TCard, TCardActionArea, TCardBody, TCardHeader, TCardTitle } from 'tokiwagi-ui/astro';
 import { colors, neutralTokenName, neutrals, secondaryColors, secondaryTokenName, semanticColors,
   semanticTokenName, tokenName } from '../lib/palette';
+import { sitePath } from '../lib/site-links';
 
 const palettes = [
   { title: 'プライマリー', swatches: colors.map(([key, name]) => ({ name, token: tokenName(key) })) },
   { title: 'セカンダリー', swatches: secondaryColors.map(([key, name]) => ({ name, token: secondaryTokenName(key) })) },
   { title: 'セマンティック', showLabels: true, swatches: semanticColors.map(([key, name]) => ({ name, token: semanticTokenName(key) })) },
 ];
-const swatchHref = (token: string) => '/colors/#' + token.replace('--tkw-color-', '');
+const swatchHref = (token: string) => sitePath('/colors/#' + token.replace('--tkw-color-', ''));
 ---
 <div class="home-palette-grid">
   {palettes.map(({ title, showLabels, swatches }) => (
@@ -29,7 +30,7 @@ const swatchHref = (token: string) => '/colors/#' + token.replace('--tkw-color-'
     </TCard>
   ))}
   <TCard as="article" size="sm" class="home-palette-card">
-    <TCardActionArea class="home-palette-action" href="/colors/#neutral">
+    <TCardActionArea class="home-palette-action" href={sitePath('/colors/#neutral')}>
       <TCardBody class="home-palette-preview">
         <div class="home-neutral-swatches" aria-hidden="true">
           {neutrals.map(([step]) => (

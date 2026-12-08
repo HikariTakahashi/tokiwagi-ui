@@ -11,8 +11,8 @@ import { TBrand, TButton, THeader, THeaderLink, THeaderSection, TIcon, TLink, TS
 import { iconCatalog } from '../lib/icon-catalog';
 import { iconCategories, iconSizes, renderIconSvg } from '../lib/icon-assets';
 import { iconOverview } from '../lib/icon-overview';
+import { sitePath, storybookHome } from '../lib/site-links';
 
-const storybook = 'http://localhost:6006/';
 const documents = import.meta.glob<string>('../../icons/*/README.md', { query: '?raw', import: 'default', eager: true });
 const categories = [['all', 'すべて'], ...iconCategories] as const;
 const sizeOptions = iconSizes.map(size => ({ value: String(size), label: `${size} px` }));
@@ -29,20 +29,20 @@ const sizeOptions = iconSizes.map(size => ({ value: String(size), label: `${size
   <body class="icons-page">
     <TLink class="icons-skip-link" href="#main">本文へスキップ</TLink>
     <THeader class="sticky top-0 z-10" scrollLabel="サイトヘッダーナビゲーション">
-      <THeaderSection position="left"><a class="icons-brand-link" href="/" aria-label="Tokiwagi UI ホーム"><TBrand /></a></THeaderSection>
+      <THeaderSection position="left"><a class="icons-brand-link" href={sitePath('/')} aria-label="Tokiwagi UI ホーム"><TBrand /></a></THeaderSection>
       <THeaderSection position="right" row={{ base: 2, lg: 1 }}>
         <nav class="flex" aria-label="サイトナビゲーション">
-          <THeaderLink href="/">概要</THeaderLink>
-          <THeaderLink href="/colors/">カラー</THeaderLink>
-          <THeaderLink href="/icons/" aria-current="page">アイコン</THeaderLink>
-          <THeaderLink href="/components/">コンポーネント</THeaderLink>
-          <THeaderLink href={storybook} target="_blank" rel="noopener noreferrer">Storybook</THeaderLink>
+          <THeaderLink href={sitePath('/')}>概要</THeaderLink>
+          <THeaderLink href={sitePath('/colors/')}>カラー</THeaderLink>
+          <THeaderLink href={sitePath('/icons/')} aria-current="page">アイコン</THeaderLink>
+          <THeaderLink href={sitePath('/components/')}>コンポーネント</THeaderLink>
+          <THeaderLink href={storybookHome} target="_blank" rel="noopener noreferrer">Storybook</THeaderLink>
         </nav>
       </THeaderSection>
     </THeader>
 
     <main id="main" class="icons-shell" data-icon-catalog>
-      <nav class="icons-breadcrumb" aria-label="パンくずリスト"><TLink href="/">ホーム</TLink><span aria-hidden="true">/</span><span aria-current="page">アイコン</span></nav>
+      <nav class="icons-breadcrumb" aria-label="パンくずリスト"><TLink href={sitePath('/')}>ホーム</TLink><span aria-hidden="true">/</span><span aria-current="page">アイコン</span></nav>
       <section class="icons-hero" aria-labelledby="icons-title">
         <div>
           <p class="icons-kicker">ICONS / THE SHAPES OF EVERYDAY</p>
@@ -63,7 +63,7 @@ const sizeOptions = iconSizes.map(size => ({ value: String(size), label: `${size
             </div>
             <div class="icons-guidelines">
               <h2 class="icons-kicker">GUIDELINES</h2>
-              <TLink href={`${storybook}?path=/docs/アイコン-命名基準--docs`} target="_blank" rel="noopener noreferrer">命名と使い分け</TLink>
+              <TLink href={`${storybookHome}?path=/docs/アイコン-命名基準--docs`} target="_blank" rel="noopener noreferrer">命名と使い分け</TLink>
               <p>公開名と用途を、<br />同じルールで。</p>
             </div>
           </TSidebarBody>
@@ -80,7 +80,7 @@ const sizeOptions = iconSizes.map(size => ({ value: String(size), label: `${size
           <p class="icons-list-help" id="icon-list-help">図柄を選ぶと、公開名と用途、使用ルールを確認できます。</p>
           <ul class="icons-grid" id="icon-list" aria-describedby="icon-list-help">
             {iconCatalog.map(icon => <li data-icon-entry data-name={icon.name} data-category={icon.category} data-search-labels={JSON.stringify(icon.searchLabels)} data-description={iconOverview(documents[`../../icons/${icon.name}/README.md`]!, icon.name)}>
-              <a class="icons-tile" href={`${storybook}${icon.href}`} target="_blank" rel="noopener noreferrer" data-icon-card>
+              <a class="icons-tile" href={`${storybookHome}${icon.href}`} target="_blank" rel="noopener noreferrer" data-icon-card>
                 <span class="icons-glyph" set:html={renderIconSvg(icon.svg, `catalog-${icon.name}`, 24)} />
                 <code>{icon.name}</code>
               </a>
@@ -95,10 +95,10 @@ const sizeOptions = iconSizes.map(size => ({ value: String(size), label: `${size
         <h2 id="icon-detail-name" data-icon-detail-name></h2>
         <p id="icon-detail-description" data-icon-detail-description></p>
         <p class="icons-detail-status" data-icon-detail-status></p>
-        <TLink href={storybook} target="_blank" rel="noopener noreferrer" data-icon-detail-link>個別の使用ルールを見る</TLink>
+        <TLink href={storybookHome} target="_blank" rel="noopener noreferrer" data-icon-detail-link>個別の使用ルールを見る</TLink>
       </dialog>
     </main>
-    <footer class="icons-footer"><span>ひとつのかたちに、ひとつの意味を。</span><TLink href="/">Tokiwagi UI</TLink></footer>
+    <footer class="icons-footer"><span>ひとつのかたちに、ひとつの意味を。</span><TLink href={sitePath('/')}>Tokiwagi UI</TLink></footer>
   </body>
 </html>
 <script>

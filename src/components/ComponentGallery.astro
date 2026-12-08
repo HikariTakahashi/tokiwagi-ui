@@ -19,14 +19,14 @@ import {
   TSidebarHeader, TSidebarBody, TSidebarFooter, TSidebarMain, TSlider, TSwitch, TText,
 } from 'tokiwagi-ui/astro';
 import { componentDocUrl, type ComponentDocName } from '../lib/component-docs';
+import { sitePath, storybookHome } from '../lib/site-links';
 import HomeSectionIntro from './HomeSectionIntro.astro';
 
 type Props = ComponentProps<typeof HomeSectionIntro>;
 const { section } = Astro.props;
 
-const storybook = 'http://localhost:6006/';
-const storyUrl = (name: string) => `${storybook}?path=/story/components-${name.toLowerCase()}--default`;
-const ruleUrl = (name: string) => `${storybook}?path=/docs/components-${name.toLowerCase()}-rules--docs`;
+const storyUrl = (name: string) => `${storybookHome}?path=/story/components-${name.toLowerCase()}--default`;
+const ruleUrl = (name: string) => `${storybookHome}?path=/docs/components-${name.toLowerCase()}-rules--docs`;
 const displayLimit = 6;
 const categories = [
   { value: 'all', label: 'すべて' },
@@ -176,7 +176,7 @@ const weekStartOptions = [
             <div class="component-demo-actions"><TButton size="sm" tone="neutral-900" weight="normal" leadingIcon="plus" data-demo-add aria-describedby="button-demo-feedback">追加する</TButton><TButton size="sm" tone="neutral-0" weight="normal" data-demo-reset>戻す</TButton></div>
             <p id="button-demo-feedback" class="component-demo-feedback" role="status" aria-live="polite" data-demo-feedback>操作を試せます</p>
           </div>}
-          {family.id === 'links' && <div class="component-link-demo"><TLink href="#next-steps">使い方を見る</TLink><TLinkButton href="/colors/" size="sm" tone="neutral-0" weight="normal">カラーを見る</TLinkButton></div>}
+          {family.id === 'links' && <div class="component-link-demo"><TLink href="#next-steps">使い方を見る</TLink><TLinkButton href={sitePath('/colors/')} size="sm" tone="neutral-0" weight="normal">カラーを見る</TLinkButton></div>}
           {family.id === 'selects' && <TSelect id="project-demo" name="project-demo" label="プロジェクト" size="lg" options={projectOptions} defaultValue="all" />}
           {family.id === 'checkboxes' && <TCheckbox label="カレンダーを表示" defaultChecked />}
           {family.id === 'radios' && <TRadioGroup name="week-start-demo" label="週の開始曜日" options={weekStartOptions} defaultValue="monday" orientation="horizontal" />}
