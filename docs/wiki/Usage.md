@@ -1,8 +1,24 @@
 # コンポーネントの使い方
 
-本ページの利用例はMIT対象のTSlider・TSwitch・TRadio・TRadioGroup・TCheckbox・TCardと構造パーツ・TButton・TText・TIcon・THeader・THeaderSection・THeaderButton・THeaderLink・THeaderButtonGroupです。[ライセンス適用範囲](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/LICENSE-SCOPE.md)を確認してください。`TLogo`・`TBrand` は同じ入口からexportされていますがMIT対象外です。既存の詳細・利用例は[ブランド参照資料](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/docs/brand-reference.md)に保存しています。
+本ページは MIT 対象のコンポーネントとトークンの利用ガイドです。`TLogo`・`TBrand` は npm の配布対象外です。権利の範囲とリポジトリから利用する場合の条件は [ライセンス適用範囲](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/LICENSE-SCOPE.md) と [ブランド参照資料](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/docs/brand-reference.md) を参照してください。
 
 ## 導入方法と対象環境
+
+### npm ベータ版
+
+ベータ版の公開後は、利用側のアプリでインストールします。
+
+```sh
+npm install tokiwagi-ui@beta
+```
+
+| 利用環境 | 読み込み口 |
+| --- | --- |
+| React 18・19 | `tokiwagi-ui/react` |
+| Vue 3.5 以上（4 未満） | `tokiwagi-ui/vue` |
+| Astro 7.4.13 以上（7 系）、Node.js 22.23.4 以上 | `tokiwagi-ui/astro` |
+
+利用するフレームワークはアプリ側にインストールします。TypeScript は `moduleResolution: "bundler"` に対応した設定を使います。React・Vue には ESM と型定義、Astro には Astro/Vite がコンパイルするコンポーネントと型を提供します。各コンポーネントの例に従って、`import 'tokiwagi-ui/button.css'` など必要な CSS をアプリで一度読み込んでください。[3 方式の TButton の読み込み例](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/packaging/README.md)
 
 ### 共通フォント
 
@@ -10,7 +26,7 @@
 
 ### ローカル導入
 
-npmレジストリへの公開・配布ビルドは未実施です。下記はGitから取得した `tokiwagi-ui` を、隣接するアプリへローカル導入する方法です。`private: true` を維持しています。
+Git から取得したソースを隣接するアプリで開発に使う場合は、以下の方法で導入します。
 
 ```text
 workspace/
@@ -492,7 +508,7 @@ React・VueはuseIdによってSSRとhydrateの参照を一致させます。複
 
 TIconの図柄・サイズ・色の選び方と、親要素が担う意味・操作のルールは、[TIconの利用ルール](https://github.com/HikariTakahashi/tokiwagi-ui/blob/main/components/TIcon/README.md)を参照してください。React・Vueでも同じルールに従います。
 
-Astroの入口は `src/astro/index.ts`、パッケージの公開入口は `tokiwagi-ui/astro` です。このリポジトリのAstro 7.4.13で検証しています。npm公開・配布ビルドは未実施で、`bun add ../tokiwagi-ui`（npmの場合 `npm install ../tokiwagi-ui`）でローカルパッケージとして取り込みます。`icons/`・`src/`・`tokens/`を含むリポジトリ全体を参照してください。Astro/Viteの `.astro` と `?raw` 読み込みを使用し、React・Vueの導入は不要です。
+Astro の公開入口は `tokiwagi-ui/astro` です。Astro/Vite が `.astro` コンポーネント、クライアントスクリプト、`?raw` のアセットを処理します。
 
 ```astro
 ---
@@ -532,9 +548,9 @@ StorybookのAstro見本は `.storybook/astro-previews.ts` がBunの別プロセ�
 
 ## Reactでの利用
 
-React `^18.0.0 || ^19.0.0` とViteの `?raw` 読み込みに対応する環境を対象にします。各系列の下限はReact・React DOM 18.0.0と19.0.0です。対応する型定義と、公開型・SSR・DOMハイドレーション・props更新の検証結果は[テスト方法](Testing#react互換性の検証結果)を参照してください。入口は `src/react/index.ts`、パッケージの公開入口は `tokiwagi-ui/react` です。npm公開・配布ビルドは未実施で、ローカルパッケージとして利用します。Reactは利用側のpeer dependencyです。React・Vueのpeerはoptionalで、選んだ入口のフレームワークを利用側に導入してください。
+React の公開入口は `tokiwagi-ui/react` です。各系列の下限は React・React DOM 18.0.0 と 19.0.0 です。公開型・SSR・DOM ハイドレーション・props 更新の検証結果は [テスト方法](Testing#react互換性の検証結果) を参照してください。
 
-同じワークスペースのReactプロジェクトなら `bun add ../tokiwagi-ui`（npmの場合 `npm install ../tokiwagi-ui`）で取り込めます。`icons/`・`src/`・`tokens/`を含むリポジトリ全体を参照してください。Reactの重複ロードを避けるため、Viteに `resolve: { dedupe: ['react', 'react-dom'] }` を設定します。アプリのReactとReact DOMは対応する同じバージョンを使います。
+アプリの React と React DOM は対応する同じバージョンを使います。ローカル導入したソースを Vite で使う場合は、React の重複ロードを避けるため `resolve: { dedupe: ['react', 'react-dom'] }` を設定します。
 
 ```tsx
 import { TIcon, isIconName, type IconName } from 'tokiwagi-ui/react';
@@ -611,9 +627,9 @@ Storybookの「コンポーネント/TIcon」でReactを選ぶと、全公開名
 
 ## Vueでの利用
 
-Vue 3.5以上とViteの `?raw` 読み込みに対応した環境（Nuxt/Vueなど）を対象にします。入口は `src/vue/index.ts`、パッケージの公開入口は `tokiwagi-ui/vue` です。npmへの公開・配布ビルドは未実施で、ローカルパッケージとして利用します。Vueは利用側のpeer dependencyです。
+Vue の公開入口は `tokiwagi-ui/vue` です。Vue 3.5 以上（4 未満）のアプリで利用できます。
 
-同じワークスペースのNuxt/Vueプロジェクトなら `bun add ../tokiwagi-ui`（npmの場合 `npm install ../tokiwagi-ui`）で取り込めます。`icons/`・`src/`・`tokens/`を含むリポジトリ全体を参照してください。別のVueをロードしないよう、Viteの `resolve.dedupe: ['vue']` を指定します。Nuxtでは `vite: { resolve: { dedupe: ['vue'] } }` です。
+ローカル導入したソースを Vite で使う場合は、Vue の重複ロードを避けるため `resolve.dedupe: ['vue']` を指定します。Nuxt では `vite: { resolve: { dedupe: ['vue'] } }` を設定します。
 
 ```vue
 <script setup lang="ts">
