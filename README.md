@@ -40,6 +40,8 @@ npm公開・配布用ビルドは未実施です。現状はソースを含む�
 
 [Wikiの反映状況と更新手順](docs/WIKI-PUBLISHING.md)も参照してください。
 
+`bun run dev` で紹介ページを起動すると、[Astro版TIconの全図柄](http://localhost:4321/components/ticon/#astro-preview)を検索し、サイズと色を切り替えて確認できます。
+
 ## 開発参加
 
 開発担当者、Issue・ブランチ・Pull Requestの運用は [Contributing](https://github.com/HikariTakahashi/tokiwagi-ui/wiki/Contributing)（[ローカル原稿](docs/wiki/Contributing.md)）を参照してください。
