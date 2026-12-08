@@ -202,6 +202,16 @@ export const componentDocExamples: Record<ComponentDocName, ComponentExamples> =
   TIcon: { basic: basicExample({ node: part('TIcon', { name: 'calendar' }) }), examples: [
     choices('サイズ', [16, 20, 24, 32], size => part('TIcon', { name: 'calendar', size })),
     choices('図柄', ['calendar', 'task', 'bell', 'check'], name => part('TIcon', { name, size: 24 })),
+    choices('同じ図柄の複数表示', ['moon', 'moon', 'tool', 'tool'], name => part('TIcon', { name, size: 24 })),
+    example('リンクとボタンの操作名', [
+      sample('文字付きリンク', part('TLink', { href: '/icons/', leadingIcon: 'search' }, 'アイコン一覧')),
+      sample('アイコンだけのボタン', part('TButton', { type: 'button', size: 'sm', 'aria-label': '検索をクリア' }, [
+        part('TIcon', { name: 'close', size: 16 }),
+      ])),
+      sample('無効なボタン', part('TButton', { type: 'button', size: 'sm', 'aria-label': '検索をクリア', disabled: true }, [
+        part('TIcon', { name: 'close', size: 16 }),
+      ])),
+    ]),
   ] },
   TLogo: { basic: basicExample({ node: part('TLogo') }), examples: [
     choices('サイズ', [32, 64, 128], size => part('TLogo', { size })),

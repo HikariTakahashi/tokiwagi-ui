@@ -45,7 +45,9 @@ export function createIconCatalog(sources: Record<string, string>, documents: Re
   return catalog;
 }
 
-export function filterIcons<T extends IconSearchEntry>(icons: readonly T[], query: string, category: IconCategory | 'all') {
+export function filterIcons<T extends Pick<IconSearchEntry, 'name' | 'category' | 'searchLabels'>>(
+  icons: readonly T[], query: string, category: IconCategory | 'all',
+) {
   const search = query.trim().toLowerCase();
   return icons.filter(icon => (category === 'all' || icon.category === category)
     && (icon.name.includes(search) || icon.searchLabels.some(label => label.toLowerCase().includes(search))));

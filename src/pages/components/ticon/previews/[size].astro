@@ -1,0 +1,13 @@
+---
+import { TIcon, iconNames, type IconSize } from 'tokiwagi-ui/astro';
+import { iconSizes } from '../../../../lib/icon-assets';
+
+export const partial = true;
+
+export function getStaticPaths() {
+  return iconSizes.filter(size => size !== 24).map(size => ({ params: { size: String(size) }, props: { size } }));
+}
+
+const { size } = Astro.props as { size: IconSize };
+---
+{iconNames.map(name => <template data-icon-preview={name}><TIcon name={name} size={size} /></template>)}

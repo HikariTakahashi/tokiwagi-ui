@@ -17,6 +17,7 @@ import 'tokiwagi-ui/slider.css';
 import 'tokiwagi-ui/switch.css';
 import 'tokiwagi-ui/text.css';
 import { TBrand, THeader, THeaderLink, THeaderSection, TLink } from 'tokiwagi-ui/astro';
+import AstroIconGallery from '../../components/AstroIconGallery.astro';
 import ComponentDocNavigation from '../../components/ComponentDocNavigation.astro';
 import ComponentDocPreview from '../../components/ComponentDocPreview.astro';
 import { docCodeLanguages, docCodeTheme } from '../../lib/component-doc-code';
@@ -98,6 +99,7 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
                 <button type="button" data-doc-framework={framework} aria-pressed={framework === 'astro'}>{frameworks[framework]}</button>
               ))}
             </div>
+            {name === 'TIcon' && <TLink href="#astro-preview" size="sm">Astroで図柄を確認</TLink>}
             <TLink href="#accessibility" size="sm">アクセシビリティへ</TLink>
           </div>
         </header>
@@ -157,6 +159,8 @@ const repository = 'https://github.com/HikariTakahashi/tokiwagi-ui';
             </section>
           );
         })}
+
+        {name === 'TIcon' && <AstroIconGallery />}
 
         {name === 'THeader' && (
           <section class="component-doc-section" aria-labelledby="header-row-migration-title">
