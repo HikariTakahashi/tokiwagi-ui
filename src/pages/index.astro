@@ -7,13 +7,13 @@ import '../styles/astro-page-header.css';
 import 'tokiwagi-ui/link.css';
 import 'tokiwagi-ui/link-button.css';
 import 'tokiwagi-ui/text.css';
-import { TBrand, THeader, THeaderLink, THeaderSection, TLink, TLinkButton, TText } from 'tokiwagi-ui/astro';
+import { TBrand, THeader, THeaderLink, THeaderSection, TLink, TLinkButton, TText, iconNames } from 'tokiwagi-ui/astro';
 import ComponentGallery from '../components/ComponentGallery.astro';
 import HomeColorGallery from '../components/HomeColorGallery.astro';
 import HomeHeroShowcase from '../components/HomeHeroShowcase.astro';
 import HomeIconGallery from '../components/HomeIconGallery.astro';
 import HomeSectionIntro from '../components/HomeSectionIntro.astro';
-import { homeIconLimit, homeIcons } from '../lib/home-icons';
+import { homeIconLimit } from '../lib/home-icons';
 import { colors, neutrals, secondaryColors, semanticColors, suffixes } from '../lib/palette';
 
 const colorTokenCount = (colors.length + secondaryColors.length + semanticColors.length) * suffixes.length + neutrals.length;
@@ -110,9 +110,10 @@ const homeSections = {
 
       <section class="collection-section section-shell" id={homeSections.icons.id} aria-labelledby={homeSections.icons.headingId}>
         <HomeSectionIntro section={homeSections.icons}>
-          <Fragment slot="count"><strong>{homeIcons.length}種類を収録</strong> · {Math.min(homeIconLimit, homeIcons.length)}種類を表示</Fragment>
+          <Fragment slot="count"><strong>{iconNames.length}種類を収録</strong> · {Math.min(homeIconLimit, iconNames.length)}種類を表示</Fragment>
         </HomeSectionIntro>
         <HomeIconGallery />
+        <p><TLink href="/components/ticon/#astro-preview">Astroで図柄を確認</TLink></p>
       </section>
 
       <section class="closing section-shell" id="next-steps" aria-labelledby="closing-title"><div><span class="section-kicker"><TText inherit tone="inherit">START BUILDING</TText></span><h2 id="closing-title"><TText inherit tone="inherit">同じルールから、<br />新しい画面へ。</TText></h2></div><div><p><TText inherit tone="inherit">Storybook を開き、色と用途を確かめながら実装を進めます。</TText></p><TLinkButton size="sm" tone="neutral-900" weight="normal" href="http://localhost:6006/" target="_blank" rel="noopener noreferrer" trailingIcon="arrow-top-right"><TText inherit tone="inherit">Storybook を開く</TText></TLinkButton></div></section>
