@@ -21,6 +21,7 @@ import {
   primaryForegroundTokenName,
   secondaryTokenName, semanticColors, semanticTokenName, tokenName, variants,
 } from '../lib/palette';
+import { sitePath, storybookHome } from '../lib/site-links';
 
 type PaletteColor = {
   name: string;
@@ -117,14 +118,14 @@ const stateSwatches = variants.map(([suffix, label]) => {
     <a class="skip-link" href="#main"><TText inherit tone="inherit">本文へスキップ</TText></a>
     <THeader class="sticky top-0 z-10" scrollLabel="サイトヘッダーナビゲーション">
       <THeaderSection position="left">
-        <a class="brand-link" href="/" aria-label="Tokiwagi UI ホーム"><TBrand /></a>
+        <a class="brand-link" href={sitePath('/')} aria-label="Tokiwagi UI ホーム"><TBrand /></a>
       </THeaderSection>
       <THeaderSection position="right" row={{ base: 2, lg: 1 }}>
         <nav class="flex" aria-label="サイトナビゲーション">
-          <THeaderLink href="/#foundations"><TText inherit tone="inherit" style="white-space: inherit">基盤</TText></THeaderLink>
-          <THeaderLink href="/colors/" aria-current="page"><TText inherit tone="inherit" style="white-space: inherit">カラー</TText></THeaderLink>
-          <THeaderLink href="/icons/"><TText inherit tone="inherit" style="white-space: inherit">アイコン</TText></THeaderLink>
-          <THeaderLink href="/components/"><TText inherit tone="inherit" style="white-space: inherit">コンポーネント</TText></THeaderLink>
+          <THeaderLink href={sitePath('/#foundations')}><TText inherit tone="inherit" style="white-space: inherit">基盤</TText></THeaderLink>
+          <THeaderLink href={sitePath('/colors/')} aria-current="page"><TText inherit tone="inherit" style="white-space: inherit">カラー</TText></THeaderLink>
+          <THeaderLink href={sitePath('/icons/')}><TText inherit tone="inherit" style="white-space: inherit">アイコン</TText></THeaderLink>
+          <THeaderLink href={sitePath('/components/')}><TText inherit tone="inherit" style="white-space: inherit">コンポーネント</TText></THeaderLink>
         </nav>
       </THeaderSection>
     </THeader>
@@ -171,7 +172,7 @@ const stateSwatches = variants.map(([suffix, label]) => {
           <div>
             <div class="hero-title-row">
               <h1><TText inherit tone="inherit">カラー</TText></h1>
-              <TLinkButton class="storybook-link" size="sm" tone="neutral-900" weight="normal" href="http://localhost:6006/?path=/docs/カラー-使用ルール--docs" target="_blank" rel="noopener noreferrer" trailingIcon="arrow-top-right"><TText inherit tone="inherit">Storybookを見る</TText></TLinkButton>
+              <TLinkButton class="storybook-link" size="sm" tone="neutral-900" weight="normal" href={storybookHome + '?path=/docs/カラー-使用ルール--docs'} target="_blank" rel="noopener noreferrer" trailingIcon="arrow-top-right"><TText inherit tone="inherit">Storybookを見る</TText></TLinkButton>
             </div>
             <p><TText inherit tone="inherit">Tokiwagi UIの「日々に寄り添う使いやすさ」を実現するためのカラー設計です。</TText></p>
           </div>
@@ -274,7 +275,7 @@ const stateSwatches = variants.map(([suffix, label]) => {
       </main>
 
       <footer>
-        <TLink href="/#foundations"><TText inherit tone="inherit"><span aria-hidden="true">←</span> 基盤に戻る</TText></TLink>
+        <TLink href={sitePath('/#foundations')}><TText inherit tone="inherit"><span aria-hidden="true">←</span> 基盤に戻る</TText></TLink>
         <TLink href="#main"><TText inherit tone="inherit">ページの先頭へ <span aria-hidden="true">↑</span></TText></TLink>
       </footer>
       </TSidebarMain>

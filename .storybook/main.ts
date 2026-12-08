@@ -41,6 +41,7 @@ const config: StorybookConfig = {
       __VUE_PROD_DEVTOOLS__: 'false',
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
       ...config.define,
+      'import.meta.env.PUBLIC_TOKIWAGI_SITE_URL': JSON.stringify(process.env.PUBLIC_TOKIWAGI_SITE_URL ?? ''),
     };
     return config;
   },

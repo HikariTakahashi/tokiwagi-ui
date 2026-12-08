@@ -27,6 +27,13 @@ npm公開・配布用ビルドは未実施です。現状はソースを含む�
 | ドキュメント | Storybook 10.6.5、GitHub Wiki |
 | 開発・テスト | Bun 1.4.5、Bun Test、Happy DOM、Astro Check、Vitest・a11y・Chromatic Visual Tests addon（Storybook）、Playwright（ブラウザテスト・画像比較） |
 
+## ランディングページ・Storybook
+
+- [ランディングページ](https://hikaritakahashi.github.io/tokiwagi-ui/)
+- [Storybook](https://hikaritakahashi.github.io/tokiwagi-ui/storybook/)
+
+`main` の更新に合わせて、GitHub Actions の **Publish GitHub Pages** が両方を公開します。初回設定や再実行の手順は [Wiki の Setup](https://github.com/HikariTakahashi/tokiwagi-ui/wiki/Setup#github-pagesでの公開) を参照してください。
+
 ## 環境構築・使い方・テスト
 
 詳細は公開済みの[GitHub Wiki](https://github.com/HikariTakahashi/tokiwagi-ui/wiki)で管理します。下記の各ページから環境構築・使い方・テスト方法を確認できます。Wiki原稿は `docs/wiki/` に保持します。
