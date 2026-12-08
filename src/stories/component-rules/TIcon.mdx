@@ -1,9 +1,11 @@
 import { Markdown, Meta } from '@storybook/addon-docs/blocks';
 import { componentReadmeForStorybook } from '../component-readme';
 import readme from '../../../components/TIcon/README.md?raw';
+import { astroHome, isPublishedSite } from '../../lib/site-links';
 
 <Meta title="コンポーネント/TIcon" id="components-ticon-rules" />
 
 <div className="tkw-icon-doc">
   <Markdown options={{ overrides: { a: { props: { target: '_top' } } } }}>{componentReadmeForStorybook(readme)}</Markdown>
+  <p><a href={astroHome + 'components/ticon/#astro-preview'} target="_blank" rel="noopener noreferrer">Astro版TIconの全図柄を確認する</a>{!isPublishedSite && <>（<code>bun run dev</code> で紹介ページを起動）</>}</p>
 </div>

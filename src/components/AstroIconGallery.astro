@@ -1,0 +1,107 @@
+---
+import { TButton, TIcon, TLink, TSelect, isIconName } from 'tokiwagi-ui/astro';
+import { iconSizes } from '../lib/icon-assets';
+import { iconCatalog } from '../lib/icon-catalog';
+import { colors, tokenName } from '../lib/palette';
+import { sitePath } from '../lib/site-links';
+
+const sizeOptions = iconSizes.map(size => ({ value: String(size), label: `${size}px` }));
+const colorOptions = [
+  { value: 'currentColor', label: '継承' },
+  ...colors.map(([key, label]) => ({ value: `var(${tokenName(key)})`, label })),
+];
+---
+<section id="astro-preview" class="component-doc-section" aria-labelledby="astro-preview-title">
+  <h2 id="astro-preview-title">Astroで図柄を確認</h2>
+  <div class="preview-controls" data-preview-controls hidden>
+    <div class="preview-search">
+      <label for="astro-icon-query">図柄名を検索</label>
+      <div class="preview-search-row">
+        <input id="astro-icon-query" type="search" aria-controls="astro-icon-list" autocomplete="off" />
+        <TButton type="button" size="sm" aria-label="検索をクリア" data-preview-clear disabled>
+          <TIcon name="close" size={16} />
+        </TButton>
+      </div>
+    </div>
+    <TSelect label="表示サイズ" name="size" options={sizeOptions} defaultValue="24" aria-controls="astro-icon-list" />
+    <TSelect label="アイコンの色" name="color" options={colorOptions} defaultValue="currentColor" aria-controls="astro-icon-list" />
+  </div>
+  <p class="preview-status" role="status" data-preview-count>{iconCatalog.length}件</p>
+  <p class="preview-status" role="status" data-preview-size-status></p>
+  <ul id="astro-icon-list" class="preview-grid">
+    {iconCatalog.map(({ name, category, searchLabels }) => {
+      if (!isIconName(name)) throw new Error(`TIconで使えない公開名です: ${name}`);
+      return (
+        <li class="preview-card" data-preview-name={name} data-preview-category={category} data-search-labels={JSON.stringify(searchLabels)}>
+          <span class="preview-glyph" data-preview-glyph><TIcon name={name} size={24} /></span>
+          <code>{name}</code>
+        </li>
+      );
+    })}
+  </ul>
+  <p class="preview-link"><TLink href={sitePath('/icons/')} leadingIcon="search">図柄の用途を調べる</TLink></p>
+</section>
+
+<script>
+  import { initializeAstroIconGallery } from '../scripts/astro-icon-gallery';
+
+  const gallery = document.getElementById('astro-preview');
+  if (gallery) initializeAstroIconGallery(gallery);
+</script>
+
+<style>
+  #astro-preview { scroll-margin-block-start: 88px; }
+  .preview-controls:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px 16px;
+    margin-block: 12px;
+  }
+  .preview-search { flex: 1 1 15rem; min-inline-size: 0; }
+  .preview-search label { display: block; margin-block-end: 4px; font-weight: 600; }
+  .preview-search-row { display: flex; gap: 8px; align-items: stretch; }
+  .preview-search input {
+    min-inline-size: 0;
+    flex: 1;
+    min-block-size: 44px;
+    box-sizing: border-box;
+    padding-inline: 12px;
+    border: 1px solid var(--tkw-color-neutral-600);
+    border-radius: 16px;
+    background: var(--tkw-color-neutral-0);
+    color: var(--tkw-color-neutral-900);
+  }
+  .preview-search input:focus-visible { outline: 2px solid var(--tkw-color-neutral-900); outline-offset: 2px; }
+  .preview-search input::-webkit-search-cancel-button { appearance: none; }
+  .preview-status { margin: 6px 0; color: var(--tkw-color-neutral-900); font-size: .875rem; }
+  .preview-status:empty { margin: 0; }
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .preview-card:not([hidden]) {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 5px;
+    padding: 8px;
+    border: 1px solid var(--tkw-color-neutral-200);
+    border-radius: 8px;
+    background: var(--tkw-color-neutral-0);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .preview-card code { font-size: .75rem; }
+  .preview-glyph {
+    display: grid;
+    place-items: center;
+    min-block-size: 36px;
+    color: var(--astro-icon-preview-color, currentColor);
+  }
+  .preview-link { margin: 10px 0 0; }
+</style>

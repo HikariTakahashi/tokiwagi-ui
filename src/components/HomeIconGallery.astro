@@ -1,21 +1,21 @@
 ---
-import { TCard, TCardActionArea, TCardBody } from 'tokiwagi-ui/astro';
-import { homeIconLimit, homeIcons } from '../lib/home-icons';
+import { TCard, TCardActionArea, TCardBody, TIcon, iconNames } from 'tokiwagi-ui/astro';
+import { homeIconHref, homeIconLimit } from '../lib/home-icons';
 
 const initialNames = new Set(['bell', 'calendar', 'square-check', 'search', 'clock', 'plus', 'triangle-check', 'task',
   'arrow-top-right', 'link', 'check', 'circle-check']);
 const initialIcons = [
-  ...homeIcons.filter(icon => initialNames.has(icon.name)),
-  ...homeIcons.filter(icon => !initialNames.has(icon.name)),
+  ...iconNames.filter(name => initialNames.has(name)),
+  ...iconNames.filter(name => !initialNames.has(name)),
 ].slice(0, homeIconLimit);
 ---
 <ul class="home-icon-grid" data-home-icon-gallery>
-  {initialIcons.map(({ name, src, href }) => (
+  {initialIcons.map(name => (
     <li>
       <TCard size="sm">
-        <TCardActionArea class="home-icon-card" href={href} data-home-icon-card>
+        <TCardActionArea class="home-icon-card" href={homeIconHref(name)} data-home-icon-card>
           <TCardBody class="home-icon-body">
-            <span class="home-icon-preview"><img src={src} width="32" height="32" alt="" loading="lazy" /></span>
+            <span class="home-icon-preview"><TIcon name={name} size={32} /></span>
             <code>{name}</code>
           </TCardBody>
         </TCardActionArea>
@@ -25,14 +25,35 @@ const initialIcons = [
 </ul>
 
 <script>
-  import { homeIcons } from '../lib/home-icons';
+  import { homeIconHref } from '../lib/home-icons';
   import { shuffled } from '../lib/shuffle';
+  import { loadSiteIconPreviews } from '../scripts/site-icon-previews';
 
-  const cards = document.querySelectorAll<HTMLAnchorElement>('[data-home-icon-gallery] [data-home-icon-card]');
-  for (const [index, icon] of shuffled(homeIcons).slice(0, cards.length).entries()) {
-    const card = cards[index]!;
-    card.href = icon.href;
-    card.querySelector('img')!.src = icon.src;
-    card.querySelector('code')!.textContent = icon.name;
+  const gallery = document.querySelector<HTMLElement>('[data-home-icon-gallery]');
+  if (gallery) {
+    const shuffleGallery = async () => {
+      const previews = await loadSiteIconPreviews(32).catch(() => undefined);
+      // 読み込み中に利用者がカードを操作し始めた場合は行き先を保持する。
+      if (!previews || gallery.matches(':focus-within, :hover')) return;
+      const cards = gallery.querySelectorAll<HTMLAnchorElement>('[data-home-icon-card]');
+      if (previews.size < cards.length) return;
+
+      shuffled([...previews]).slice(0, cards.length).forEach(([name, svg], index) => {
+        const card = cards[index]!;
+        card.href = homeIconHref(name);
+        card.querySelector('.home-icon-preview')!.replaceChildren(document.importNode(svg, true));
+        card.querySelector('code')!.textContent = name;
+      });
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      void shuffleGallery();
+    } else {
+      const observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        void shuffleGallery();
+      });
+      observer.observe(gallery);
+    }
   }
 </script>

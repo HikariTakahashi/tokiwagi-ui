@@ -4,7 +4,10 @@ export function sitePath(path: string) {
   return basePath + path;
 }
 
-export const isPublishedSite = Boolean(import.meta.env.PUBLIC_TOKIWAGI_SITE_URL);
+const publishedSiteUrl = import.meta.env.PUBLIC_TOKIWAGI_SITE_URL;
+
+export const isPublishedSite = Boolean(publishedSiteUrl);
+export const astroHome = (publishedSiteUrl || 'http://localhost:4321').replace(/\/?$/, '/');
 export const storybookHome = isPublishedSite ? sitePath('/storybook/') : 'http://localhost:6006/';
 
 // 作例コードのhrefはそのまま表示し、プレビューのリンクにベースパスを補う。

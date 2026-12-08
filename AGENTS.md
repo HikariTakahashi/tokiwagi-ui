@@ -91,6 +91,7 @@ React・Vue・Astroの公開入口からTSelect・TSelectProps・SelectOption・
 - 一覧のカタログは原本から読み込み、基本・カレンダー・タスク・円枠・四角枠・三角枠に分類します。SVG本体をMDXやLPへ複製しません。
 - Storybookの一覧は `.storybook/icon-search-index.ts` で原本SVGとREADMEを照合し、公開名・分類・別名・個別ページURLだけを仮想モジュールへ抽出します。別名を別の辞書へ手入力しません。READMEや原本の編集・追加・削除は開発中にも索引へ反映します。SVGは画面から200px以内に入ったカードだけが既存の `/icon-assets` から個別取得し、成功・取得中のデータを共有、失敗時はカード外のボタンで再試行します。LP用のサーバー側カタログと個別DocsのREADME読み込みは維持します。容量の計測方法と変更前後の結果は `docs/icon-browser-loading.md` に記録します。
 - Storybook の原本ダウンロードは `icons/` を `/icon-assets` に静的配信します。README の `?raw` 読み込みと静的配信のURLを重ねないでください。
+- Astro版の確認欄は `/components/ticon/#astro-preview` に置き、公開 `TIcon` の全図柄を名前で検索し、4サイズ・7色で確認します。24pxを初期HTMLに出力し、ほかのサイズは実部品から静的に生成したサイズ別のHTMLを必要時に取得します。LPのギャラリーは公開 `TIcon` と32pxの静的出力で表示し、原本の用途は `/icons/` に案内します。
 - 表示変換は黒い線・塗りのcurrentColor化と表示サイズ、アクセシビリティ属性、クリッピングIDの一意化に限定します。`fill="none"`、白いクリッピング、線幅の差異は保持します。
 - SVG収録済みという状態と使用ルールの確定状況は別々に記載します。`bell` 以外の詳細ルールを一括で確定扱いにしません。
 - Vue・React・Astro共通の公開名・原本importは `bun run generate:icons` で `src/lib/icon-sources.ts` に生成します。追加・削除時に実行し、同じコマンドで `src/stories/icon-examples/*.stories.ts` の使用例も原本カタログから生成します。生成ファイルを手編集しません。Vueの既存ファイルは共通データを再exportします。Vue 3.5以上の `useId()` でSSR対応のIDを作り、装飾SVGの読み上げ属性を固定します。複数Vueアプリを同じ文書に置く利用側は `app.config.idPrefix` を分けます。

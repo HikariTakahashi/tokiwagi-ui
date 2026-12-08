@@ -1,9 +1,9 @@
 import { TLogo } from 'tokiwagi-ui/react';
+import { astroHome } from '../../lib/site-links';
 import './logo-preview.css';
 
 /** 公開入口のTLogoを使い、使用ルールの見本も実コンポーネントと揃える。 */
 export function LogoPreview() {
-  const astroHome = (import.meta.env.PUBLIC_TOKIWAGI_SITE_URL || 'http://localhost:4321').replace(/\/?$/, '/');
   return <section className="tkw-logo-preview" aria-label="ロゴの見本">
     <div className="tkw-logo-preview-header">
       <div className="tkw-logo-lockup">

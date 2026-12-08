@@ -30,6 +30,7 @@ npm公開・配布用ビルドは未実施です。現状はソースを含む�
 ## ランディングページ・Storybook
 
 - [ランディングページ](https://hikaritakahashi.github.io/tokiwagi-ui/)
+- [Astro版TIconの全図柄](https://hikaritakahashi.github.io/tokiwagi-ui/components/ticon/#astro-preview)
 - [Storybook](https://hikaritakahashi.github.io/tokiwagi-ui/storybook/)
 
 `main` の更新に合わせて、GitHub Actions の **Publish GitHub Pages** が両方を公開します。初回設定や再実行の手順は [Wiki の Setup](https://github.com/HikariTakahashi/tokiwagi-ui/wiki/Setup#github-pagesでの公開) を参照してください。
@@ -46,6 +47,8 @@ npm公開・配布用ビルドは未実施です。現状はソースを含む�
 | テスト方法 | [Testing](https://github.com/HikariTakahashi/tokiwagi-ui/wiki/Testing) | [Testing](docs/wiki/Testing.md) |
 
 [Wikiの反映状況と更新手順](docs/WIKI-PUBLISHING.md)も参照してください。
+
+`bun run dev` で紹介ページを起動すると、[Astro版TIconの全図柄](http://localhost:4321/components/ticon/#astro-preview)を検索し、サイズと色を切り替えて確認できます。
 
 ## 開発参加
 
